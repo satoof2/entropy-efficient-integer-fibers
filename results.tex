@@ -100,7 +100,7 @@ A tempting multivariate extension samples one coordinate at a time. For the thre
 where $Q_i$ is the layer mass. A cheap formula for a single ratio of $Q_i$ need not evaluate this sum. Our proposals move all coordinates jointly.
 
 \topic{Approximation and exactification}
-The broader framework described by Sandhu \cite{Sandhu} concerns Poisson inference with fixed Presburger constraints and linear controls. This contextual comparison follows the account in \cite{previous}. We have not independently verified the original statement. Consider a finite support and suppose one can certify log probabilities of additional prefix events in time polynomial in the input and requested precision. Suppose also that zero-probability prefix events can be recognized in polynomial time. Then there is a direct route to exact sampling.
+Consider a finite support and suppose one can certify log probabilities of additional prefix events in time polynomial in the input and requested precision. Suppose also that zero-probability prefix events can be recognized in polynomial time. Then there is a direct route to exact sampling.
 
 Indeed, encode the count vector by a bounded binary string of length $O(L)$. If a child has zero mass, take the other branch deterministically. Otherwise subtract the log probability of the parent from that of its left child. Project the approximate difference onto the nonpositive half-line. Exponentiating on the negative half-line turns an absolute log error into at most the same probability error. Compare an independent uniform threshold with successively tighter intervals. At precision $p$ the chance of ambiguity is $O(2^{-p})$, so a polynomial precision cost has finite polynomial expectation.
 
@@ -189,7 +189,7 @@ There is no lower bound on a positive cell proportion. The dimension may be chos
 
 The proof allows finite data specific to $A$. Constructing them once in a single invocation adds a model-dependent constant. In contrast, constructing a list whose length depends on $N$ cannot be charged this way. The tables of computed examples in \see{checks} use enumeration for independent verification.
 
-The interior problem admits other strategies. On a fixed rational ray a rational fitted center can remove a substantial preparation cost \cite{previous}. We make no linear-time claim for that case here. The gain in this paper is that the same bound covers all right-hand sides.
+The same bounds apply uniformly to all right-hand sides, including those on the boundary.
 
 \clearpage
 \addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
