@@ -1,0 +1,4 @@
+import PaperLib.Probability.Distributions.UniformSimulation
+
+#check ProbabilityTheory.map_borelSimulator
+#print axioms ProbabilityTheory.map_borelSimulator
