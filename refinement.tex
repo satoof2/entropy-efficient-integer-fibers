@@ -1,0 +1,124 @@
+\ch{Raising acceptance}{Raising the acceptance probability}{refine}
+The basic algorithm pays for simplicity with a conservative acceptance constant. We now approximate the labeled target more closely by a finite family of rectangles and a residual infinite tail. The purpose is to raise the probability of accepting one actual proposal. The price is extra preparation and a larger choice of components.
+
+\topic{The hypotheses of Theorem D}
+We assume a known upper bound $C$ with $W\le CZ$ and the dyadic corner guarantee of Proposition~\ref{cert}. These are the two quantitative inputs to the refinement. For the particular widths of \see{scales} we can use $C=2^dJC_1$. The rational construction of \see{arith} supplies the second input. Other envelopes must supply their own bounds before the conclusion can be transferred.
+
+Fix $0<\varepsilon<1$. A fixed dyadic number no larger than $\varepsilon$ may be used for choosing constants. Thus no computation with a freely specified real number is required. All statements about input length hold at fixed refinement parameters.
+
+Return to the labeled space $(j,k)$. Use
+\[
+   e=2^{-K},\qquad f=f_j(k),\qquad
+   ef=\frac{R_j(k)}{m(U_j k)} .
+\]
+Summing $ef$ over this space gives exactly $Z$. Approximating $R_j$ separately on all labels without dividing by the multiplicity would give excess mass at shared points even as the rectangles shrink to singletons.
+
+\topic{A finite head}
+Choose positive integers $b_0,r_0,P$ and put $\delta=2^{-P}$. The head consists of tuples with $t_i<b_0$ for every axis. For each head block divide all residues at depth $r_0$, stopping earlier for completed axes. The pieces $Q$ are integer rectangles of equal cardinality within a block. The number over all labels and head blocks is at most
+\[
+                         J b_0^d 2^{dr_0}.
+\]
+This quantity can be large, but it is independent of $L$. Even when an entire block is split into singletons, its volume in that case is at most $2^{dr_0}$.
+
+In a rectangle with uncertain zero pattern set $u_Q=1$. Otherwise $f$ is maximized at the near corner by Lemma~\ref{monotone} and constancy of multiplicity. Enclose this maximum to width at most $\delta/2$ using Proposition~\ref{cert} and division by the known multiplicity. Round the upper endpoint up to the grid of spacing $\delta/2$ and clip at one. Every rectangle satisfies $\sup_Q f\le u_Q\le1$. For rectangles with resolved zero pattern the rounding rule also gives
+\[
+             \sup_Q f\le u_Q\le\sup_Q f+\delta.
+\]
+For an exactly zero upper bound remove the rectangle. Every retained height satisfies $u_Q\ge2^{-P-1}$. This floor on positive heights follows from rounding, even if the true maximum is far smaller.
+
+\topic{The new envelope}
+Use $e'=eu_Q$ on a retained head rectangle, zero on a removed rectangle and $e'=e$ on the tail. Let $W'$ be the sum of $e'$ over all labeled points. Then
+\[
+                       ef\le e'\le e,\qquad
+                       Z\le W'\le W .
+\]
+To estimate the excess, first normalize the basic envelope by $W$. Fix a head block $(j,t)$ and average over its original uniform addresses. Let $A_Q$ denote the event that the selected rectangle has a resolved zero pattern. On $A_Q$ the excess $u_Q-f$ is at most $h_j(l)-h_j(h)+\delta$, where $l,h$ are the corners of $Q$. On $A_Q^c$ it is at most one. Lemma~\ref{osc} and the exceptional-box estimate give
+\[
+\begin{aligned}
+ \E[(u_Q-f){\bf1}_{A_Q}\mid j,t]&\le d2^{-r_0}+\delta,\\
+ \E[(u_Q-f){\bf1}_{A_Q^c}\mid j,t]&\le d2^{-r_0}.
+\end{aligned}
+\]
+
+The basic probability that some $t_i\ge b_0$ is at most $d2^{-b_0}$ by the union bound. On that event the relative excess is at most one. Multiplying these estimates by $W$ gives
+\begin{equation}\label{excess}
+ 0\le W'-Z\le W
+      \left(d2^{-b_0}+2d2^{-r_0}+2^{-P}\right).
+\end{equation}
+
+Choose the three parameters so that each parenthesized summand is at most $\varepsilon/(3C)$. Then $W'\le(1+\varepsilon)Z$ and
+\[
+           \alpha'=\frac Z{W'}\ge\frac1{1+\varepsilon}
+                                     \ge1-\varepsilon .
+\]
+This estimate concerns the modified proposal itself. We construct it directly next.
+
+\topic{Sampling the finite mixture}
+Each retained head component $(j,t,Q)$ has mass
+\[
+                          2^{-K}u_Q |Q|.
+\]
+For the tail use disjoint components indexed by the first axis $i$ with $t_i\ge b_0$, in a fixed order of the axes. All earlier axes have indices below $b_0$, and all later ones are unrestricted. Within a label the basic block indices are independent, so the component has mass
+\[
+             W_j(1-2^{-b_0})^{i-1}2^{-b_0}.
+\]
+Summing over $i$ gives $W_j(1-(1-2^{-b_0})^d)$, the total tail mass of that label.
+
+Every component mass is a dyadic rational with denominator length bounded in terms of the fixed parameters. Clear denominators by a common binary shift. The resulting integer weights have $O_{\varepsilon,A,w}(L)$ bits. Choose a component by the cumulative interval method of \see{cost}. Its expected bit consumption depends on the number of components, which is independent of $L$.
+
+On a head component start with the known address prefixes of $Q$ and make its suffixes a uniform product of free binary strings. On a tail component, for $h<i$ sample the finite law
+\[
+           \Pr(t_h=s\mid t_h<b_0)=
+             \frac{2^{-s-1}}{1-2^{-b_0}}
+                  \quad(0\le s<b_0).
+\]
+For $h=i$ take $b_0$ plus a fresh ordinary geometric variable. This follows by dividing $2^{-b_0-s-1}$ by $2^{-b_0}$. Later indices are ordinary geometric. Leave the residues uniform and initially unread.
+
+\topic{Rejection on the new proposal}
+The preceding choices give probability $e'/W'$ to each labeled point. In the head accept at threshold $f/u_Q$ and in the tail at threshold $f$. In either case the accepted mass is
+\[
+                    \frac{ef}{W'}=\frac{R_j(k)}{m(U_jk)W'} .
+\]
+A removed rectangle has $f=0$ everywhere and makes no contribution. Adding all labels and retrying on failure therefore gives the exact target. A rejected point requires a new component choice. Redrawing inside the same rectangle until success would alter the component probabilities.
+
+\lead{A small example}
+Suppose two equally large rectangles in the same block have constant thresholds $1/2$ and $1/8$ and are assigned exactly those heights. Their new selection masses are in ratio four to one, and both always accept. Keeping the two rectangles equally probable and applying the new acceptance thresholds would lose the factor four. The update of the proposal weights is as necessary as the update of the test.
+
+\topic{Small heights and precision}
+Consider a retained head component. Its first $r_0$ prefix positions on each axis are fixed or the axis is already complete. At the next $p$ rounds the free suffixes are revealed as before. At relative depth $p$ the resulting boxes are precisely the ordinary depth $r_0+p$ partition restricted to this component.
+
+The denominator $u_Q$ may be small. To make the error in $f/u_Q$ at most $2^{-p-4}$, request absolute width at most
+\[
+                        2^{-p-P-5}
+\]
+for the unscaled threshold. This uses precision argument $p+P+1$ in Proposition~\ref{cert}, independently of the prefix depth $r_0+p$. The positive height bound gives the required error after division. For example $u_Q=2^{-12}$ magnifies an absolute error by $4096$. Asking for twelve additional bits before division compensates exactly. The extra precision is fixed for a chosen refinement. If the zero pattern is unresolved, retain the safe interval $[0,1]$ for the scaled threshold independently of this request.
+
+Every corner remains in its original block, so the multiplier for Proposition~\ref{cert} is still $2^K$. The new factor $1/u_Q$ is a rational division after the old enclosure. Thus the bit cost per head round is bounded by
+\[
+                \operatorname{poly}(p+P+K+1)
+                         \,\soft(L+p+P+K+1).
+\]
+
+\topic{Averaging after the mixture changes}
+For a subbox $B$ of a retained component write $a(B)$ for the drop of $h_j$ between its two corners if the multiplicity is resolved, and one otherwise. Its exact threshold oscillation after scaling is at most $a(B)/u_Q$. This bound also covers the use of $[0,1]$ on exceptional subboxes because $u_Q\le1$.
+
+When forming the unconditional probability of a continued trial, the oscillation contribution of $Q$ is at most
+\[
+   \frac{e u_Q|Q|}{W'}
+       \frac1{|Q|}\sum_{k\in Q}\frac{a(B(k))}{u_Q}
+       =\frac e{W'}\sum_{k\in Q}a(B(k)).
+\]
+The small height has canceled. Summing through the head, enlarging to include discarded rectangles with nonnegative costs, and applying the two depth estimates yields at most
+\[
+                      \frac{W}{W'}2d\,2^{-r_0-p}.
+\]
+The ratio $W/W'$ is bounded by $C$ because $W'\ge Z$. The independent threshold interval and the scaled enclosure errors add at most a constant times $2^{-p}$. This proves an $O(2^{-p})$ bound for the joint event of selecting a head component and needing more than $p$ rounds.
+
+The bound just proved is unconditional over the selected head rectangle. We do not require it to hold with the same constant after conditioning on a rare rectangle. This is sufficient because all head block sums satisfy $K\le d(b_0-1)$.
+
+\topic{Time and fair bits}
+Head preparation uses at most $Jb_0^d2^{dr_0}$ calls at fixed precision and bounded block sums. Their cost is $\soft_{A,w,\varepsilon}(L)$ including the formation of component weights. On the head the exponential decision tail just proved is summable against the polynomial round costs. On the tail the original conditional tail bound holds for each label and block. Truncated geometric variables are bounded, and the translated geometric variable adds the fixed constant $b_0$ to a variable with all moments finite. Thus the argument of \see{cost} applies to the tail as well.
+
+The expected number of bits for component selection, indices and decisions is bounded per trial. On success the number of missing address bits is still at most $\log_2 V_j$. The previously selected head prefixes only shorten the remaining strings. Applying the renewal calculation with $\alpha'$ and then \eqref{address} proves the two cost guarantees of Theorem D.
+
+The constants in this argument can deteriorate quickly. The rectangle count contains $2^{dr_0}$ and the grid has precision $P+1$. The proof does not give quasi-linear dependence on $\log(1/\varepsilon)$ for a variable tolerance. It gives an exact sampler for each fixed choice, with a finite trade between preparation and the probability of rejection.

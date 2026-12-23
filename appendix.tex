@@ -1,0 +1,112 @@
+\ch{Notation and routines}{Notation and auxiliary routines}{aux}
+The following lists separate model data, values computed after reading the margins and variables redrawn on every trial. They also specify the precision conventions used when combining the routines.
+
+\topic{Symbols by lifetime}
+\begin{description}
+\item[$A,w$] Fixed integer design with total row, and fixed positive rational activities.
+\item[$I,B$] The possible real support is selected from the observed margins. The fixed matrix $B$ for that support maps $\Z^d$ onto the full kernel lattice. In the proximity argument $r$ denotes this dimension.
+\item[$U_j,J$] The $J$ maximal cones have unimodular generator matrices $U_j$. In table coordinates their columns are $BU_je_i$.
+\item[$m(z)$] Number of maximal cones containing $z$, obtained from a table indexed by $j$ and the positive coordinates of $k=U_j^{-1}z$. A bare $m$ in the dimension bounds is the original cell count.
+\item[$a,y$] Real fit and selected integer mode. Only $y$ is required after preparation.
+\item[$R,Z$] Mass relative to the mode and its sum. $Z$ is used only in the analysis.
+\item[$s,n$] Preliminary scale and actual block width. There is one pair per oriented ray.
+\item[$V_j,W$] Number of addresses per block in label $j$ and total mass of the labeled envelope.
+\item[$t,K$] Tuple of geometric indices and its sum. In the statistical applications $K$ instead counts strata.
+\item[$p,D$] Current decision depth and final number of rounds. The multiplier $D_0$ is deterministic.
+\item[$H,\mathcal B$] Entropy of the final count vector in bits and number of independent fair bits requested.
+\end{description}
+
+\topic{Fixed data preparation}
+The following operations may be performed separately for each possible face of the column polytope.
+\begin{enumerate}
+\item Store the active column indices, an independent row subsystem and the equations needed to verify consistency.
+\item Compute the full kernel basis by integer diagonalization. Enumerate minimal dependent column supports, solve their one-dimensional dependencies and primitive-normalize to obtain the circuit radius.
+\item Form the sign arrangement. Triangulate its faces in increasing dimension. Repeatedly subdivide a largest-index cone and every neighbor sharing the selected minimal face.
+\item Collect primitive generators in table coordinates. Remove duplicates and any vector strictly above another in the conformal order to obtain the Graver list.
+\item For each label and possible positive-coordinate set, count the maximal cones containing every indicated generator. Store the resulting multiplicity.
+\item Set $G$ to the largest absolute entry of a table direction and choose $D_0,\eta$ as in \see{scales}. For a zero-dimensional face omit all directional data.
+\end{enumerate}
+These steps use no observations. The per-input multiplication of each direction by a random integer is still charged.
+
+\topic{Integer interval choice}
+For positive integer masses $w'_1,\ldots,w'_J$, let $s_j$ be cumulative sums with $s_0=0$. The following is a reusable version of the choice rule. Zero masses may be removed first.
+
+\begin{enumerate}
+\item Initialize $a=0$, $b=1$. If there is a single component return it.
+\item Read a fair bit $\xi$ and replace $(a,b)$ by $(2a+\xi,2b)$.
+\item Find the least $j$ for which $a s_J<b s_j$. Return $j$ if $(a+1)s_J\le b s_j$. Otherwise go back to step 2.
+\end{enumerate}
+The search condition ensures $b s_{j-1}\le a s_J$. The stopping test supplies the other containment inequality. No division of close real numbers is used.
+
+\topic{Corner enclosure}
+For a requested depth $p$, block tuple $t$ and corner $k$, a rational implementation of \see{arith} can be organized as follows.
+\begin{enumerate}
+\item Compute $K,v$ and the signed table. If any cell is negative return zero at both endpoints.
+\item Partition directions at $M_i=B_*v^2$, placing equality on the short side. Compute $y'$ and the exact rational $P_s$.
+\item For the other directions form $Q_i'$ and the rational series arguments. For each affected cell compute the combined signed change $H_h$.
+\item Use $b_*=p+K+10$ and select $T$ by the inequality in the truncation proof. Sum the direction series, then add the signed corrections using the power-sum recurrence.
+\item Project the log approximation onto $(-\infty,0]$. Set $E=0$ for $S\le-b_*$. Otherwise use the rational exponential polynomial.
+\item Scale by $2^KP_s$. Add and subtract $2^{-p-9}$, round outwards at grid spacing $2^{-p-7}$ and intersect with $[0,1]$.
+\end{enumerate}
+When the remaining displacement is zero the scaled short product can be rounded directly. Address completion and the multiplicity factor are handled by the calling algorithm.
+
+\raggedright
+\ch{Reproduction}{Reproducing the finite checks}{repro}
+The accompanying source directory contains \texttt{verify.py} and an \texttt{experiments} tree. Run
+\begin{center}\texttt{python3 verify.py}\end{center}
+from the directory containing the manuscript. The driver copies the experiment files to a temporary directory and checks recomputed values against the archived JSON. It uses the Python standard library. Run without disabling assertions. Wall times, interpreter version and platform are excluded from equality checks.
+
+\topic{One free coordinate}
+The subdirectory \path{rank-two-sections10/10-assets} contains the rectangle program. It imports the finite-product and bit routines from \path{toric-arbitrary10/10-assets}. For each of eight inputs it tests depths $0,3,6,9$. The pseudorandom source is reset to seed $20261223$ for each run of 300 outputs. Equal settings can consequently yield identical bit sequences. These runs are not independent replications for statistical inference.
+
+The saved record includes the trial count, histogram, number of stored rectangles, number of requested bits per output and separate elapsed times. The program also compares selected relative masses with binomial coefficients, including endpoints and a mode. There are 100 such comparisons across all settings. Timing in the text comes from the archived run. The program uses direct rational products even for distant endpoints.
+
+\topic{Two free coordinates}
+The residual calculation in \path{rank-two-sections10/09-assets} provides the first six inputs for \path{toric-cones10/09-assets}. The latter adds a symmetric case, a case with ties and a case with a zero layer. The cone program computes two-dimensional coordinates by determinants, sums all covering envelope values and compares normalized accepted mass with both the direct factorial law and the independent-layer calculation.
+
+For the nine cases the generator also produces fifty outputs each and checks support membership. These 450 draws check execution only. The equality of laws is checked separately by rational arithmetic at every point.
+
+\topic{Three free coordinates}
+The program in \path{toric-cones-audit10/10-assets} uses the four-layer convention of \see{models}. Write $B(a)=(4a,2a,2a,1)$ and $E=(2,1,1,1)$. The inputs are as follows.
+\begin{description}
+\item[small] Four $B(1)$ layers, $T=4$.
+\item[ties] Four $E$ layers, $T=2$.
+\item[biased] Four triples $(6,3,3)$, with respective odds $1/100,1,7,100$ and $T=6$.
+\item[face2] One $B(0)$ and three $B(1)$, $T=3$.
+\item[face1] Two $B(0)$ and two $B(2)$, $T=4$.
+\item[singleton] Four $B(1)$ layers, $T=0$.
+\item[wide] Four $B(10)$ layers, $T=40$.
+\end{description}
+
+For each nonempty proper set of positive layers, arrange the positive and negative indices in increasing order. A monotone path in their rectangular product gives three transfers, each from a negative to a positive layer. These edges form a tree on four vertices. The first edge joins two vertices and each subsequent step adds one new vertex. Removing leaves in turn determines the flow uniquely in integers. A point lies in the cone when all three flows are nonnegative.
+
+There are eight choices with one sign class of size one, giving one path each. Six choices split the layers two and two and give two paths each, for twenty total labels. Coverage follows by matching supplies and demands in order. A tie exhausts both and one may insert a zero transfer to advance one index at a time.
+
+The saved records include the label coordinates and rational threshold at each point. The code compares factorial and binomial weights and tests the accepted mass after adding all labels. These checks concern the full-address kernel. The program does not claim to check the stopping-time proof on every binary stream.
+
+\ch{The interval case}{The one-dimensional specialization}{interval}
+If the reduced kernel has dimension one, choose a primitive generator $g$ and any feasible mode $y$. Every feasible integer point is $y+tg$ for an integer $t$ in
+\[
+ -\min_{g_i>0}\floor{y_i/g_i}
+       \ \le t\le\
+          \min_{g_i<0}\floor{y_i/|g_i|}.
+\]
+The two closed cones are the positive and negative rays. Their only common point is zero. The label probabilities reduce to $n_+/(n_++n_-)$ and $n_-/(n_++n_-)$. A nonzero tuple uses the ordinary geometric threshold and a zero tuple uses threshold $1/2$.
+
+\topic{The central table}
+For the hypergeometric law on $[l,h]$ with
+\[
+               l=\max(0,r+c-N),\qquad h=\min(r,c),
+\]
+the ratio at successive feasible points is
+\[
+       \frac{(r-t)(c-t)}{(t+1)(N-r-c+t+1)} .
+\]
+Subtracting its denominator from its numerator gives $(r+1)(c+1)-(N+2)(t+1)$. Thus a mode is the integer part of $(r+1)(c+1)/(N+2)$ clipped to the feasible interval. When the expression is integral its predecessor also ties if feasible. This recovers the special mode calculation without polynomial elimination.
+
+The generator in the fixed R source snapshot \cite{Rsrc} distinguishes a short lower range treated by inversion from the H2PE branch. In the notation above it uses the comparison of the mode minus $l$ with ten after symmetry reductions. This implementation observation is tied to that snapshot. The historical article \cite{KS} supplies the reference for the method. Neither a floating-point acceptance comparison nor a hardware uniform draw is used in our mathematical bit accounting.
+
+\topic{The rectangle experiment}
+For the program of \see{checks} let $a$ be the smallest of the four counts at its mode. Choose the smallest binary power $v$ with $v^2\ge256(a+1)$. At setting $s$ use rectangles of width $\max(2,\floor{v/2^s})$ on each side through distance $16v$. Round their near-end relative masses upwards to multiples of $2^{-24}$. Beyond that distance keep geometric blocks of width $v$ beginning at height $2^{-16}$. The mode is represented separately.
+
+This design avoids a duplicate central point. It also retains a minimum two-point width, whereas the general refinement permits every axis to finish. The empirical data therefore cannot establish an arbitrary prescribed acceptance probability for the prototype. The general result uses the labeled refinement and certified interval arithmetic proved in the main text.

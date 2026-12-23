@@ -1,0 +1,260 @@
+\ch{Finding all modes}{Finding every integer mode}{modes}
+We now assume rational weights. The proof of Theorem C gives a radius, but an algorithm still has to locate the center to bounded absolute accuracy. In a family approaching a face, an individual fitted coordinate can be arbitrarily small. A local Newton estimate with a uniform inverse derivative bound would require a separate argument.
+
+We instead isolate real roots of several univariate polynomials. The roots on different axes need not be matched. This permits entirely rational tests after the isolation stage.
+
+\topic{The preparation statement}
+\begin{prop}\label{prepare}
+For fixed $A,w$ there is a deterministic algorithm listing exactly the modes in $\soft(L)$ bit operations. The empty list certifies an empty fiber.
+\end{prop}
+
+There are three issues behind the complexity statement.
+First, specialization at $b$ may change the polynomial system. Second, a bound on the algebraic degree alone does not bound the number of steps of an arbitrary elimination algorithm. Third, different real roots can be so close that separating them requires accuracy far beyond the requested width of one. We treat the issues separately.
+
+The real feasibility tests are already complete. When $r=0$, solve a nonsingular subsystem for the unique point and check nonnegativity, the remaining equations and divisibility of each numerator by its denominator. The coefficient matrix is fixed. Its inverse has fixed rational entries. All these operations therefore have the stated cost. In the rest of the chapter $r>0$.
+
+\topic{Integer holes}
+Consider columns
+\[
+         (1,0)^\top,\quad(1,2)^\top,\quad(1,3)^\top
+\]
+and right-hand side $(1,1)^\top$. The point $(1/2,1/2,0)$ is real feasible. Even the unrestricted integer equations are soluble, for example by $(1,-1,1)$. Nevertheless a nonnegative integer point of total one chooses exactly one of the three columns. None equals the desired right-hand side.
+
+Thus checking membership in the real cone and checking the lattice of the columns can both succeed at a hole in the nonnegative semigroup. Our procedure will test actual integer candidates. Exhausting a bounded list is conclusive because a nonempty finite fiber always has a mode.
+
+\topic{Polynomial equations for the fit}
+Use $m_0=|I|$ variables and retain $m_0-r$ independent rows $D$ of $A_I$, with corresponding right-hand side $b_D$. The remaining equations follow by real consistency. Choose integer columns $c_1,\ldots,c_r$ spanning the real kernel. Fix this basis once per face, independently of $b$.
+
+For a column $c$ write $c=c^+-c^-$ with disjoint nonnegative parts. For a multi-index $u$ write $x^u=\prod x_i^{u_i}$. Exponentiating the stationarity equation gives
+\[
+          (a/w)^{c^+}=(a/w)^{c^-}.
+\]
+The divisions are harmless at this point because $a_i>0$. Form the polynomial
+\[
+        F_c(x)=w^{c^-}x^{c^+}-w^{c^+}x^{c^-}.
+\]
+Let $F$ consist of $Dx-b_D$ followed by all $F_{c_j}$. It has $m_0$ equations in $m_0$ variables and $F(a)=0$.
+
+The number of variables, degrees and sets of possible monomials are bounded by the model. Clearing fixed weight denominators leaves integer coefficients of length $O(L)$. A zero margin can delete a constant term. We will never assume that this term remains present.
+
+\topic{A nonsingular solution}
+Let $C$ have columns $c_j$ and set
+\[
+ H_a=\operatorname{diag}(1/a_i).
+\]
+For each $c$ the two monomials, including their weight factors, have a common positive value $v_c$ at $a$. Differentiating them gives
+\[
+                DF_c(a)=v_c c^\top H_a.
+\]
+For example, the derivative in coordinate $i$ of the first term is $v_c c_i^+/a_i$. This formula also covers exponent zero.
+
+\begin{lemma}\label{jac}
+The square matrix $DF(a)$ is invertible.
+\end{lemma}
+\begin{proof}
+A real vector $h$ in its kernel satisfies $Dh=0$ and hence $h=Cz$. The remaining rows imply
+\[
+                  C^\top H_a C z=0.
+\]
+Multiplying on the left by $z^\top$ yields
+\[
+                \sum_i (Cz)_i^2/a_i=0 .
+\]
+Every divisor is positive, so $h=0$. A square real matrix with trivial real kernel has nonzero determinant, also over the complex numbers.
+\end{proof}
+
+This rank argument gives no bound on the condition number. None is needed. We use nonvanishing to select a finite algebraic set, without approximating the determinant at the unknown center.
+
+\topic{Removing singular components}
+The original polynomials may have other complex solutions, including solutions with some zero coordinates. Simply eliminating from a positive-dimensional component can yield the zero ideal in a projected coordinate. We add one variable $t$ and use
+\[
+ \Delta(x)=\det DF(x),\qquad
+ J=\langle F_1,\ldots,F_{m_0},\,t\Delta-1\rangle .
+\]
+The desired point lifts to $(a,1/\Delta(a))$. Conversely every complex solution has $\Delta\ne0$ and $t$ is uniquely determined by $x$.
+
+\begin{lemma}\label{finitezeros}
+The complex zero set of $J$ is finite and nonempty. For each $i$ the ideal contains a nonzero univariate polynomial in $x_i$ over $\Q$.
+\end{lemma}
+\begin{proof}
+At a solution the augmented derivative has block form
+\[
+       \begin{pmatrix}
+              DF&0\\
+              t\,D\Delta&\Delta
+       \end{pmatrix}
+\]
+and determinant $\Delta^2\ne0$. Every point is nonsingular of local dimension zero. An affine algebraic set has finitely many irreducible components, and a positive-dimensional component would have positive local dimension at its points. Thus only point components remain.
+
+For clarity, over $\mathbb C$ multiply the factors $X-\xi_i$ over all solutions $\xi$ and substitute $X=x_i$. The resulting polynomial vanishes on the zero set. By the Nullstellensatz a positive power lies in the complex extension of $J$. Choose a finite representation of this power by the generators. Requiring the output to be monic in $x_i$ of that degree with all other monomials absent is a finite linear system in the multiplier coefficients and lower univariate coefficients. The system has rational data. Consistency over $\mathbb C$ implies consistency over $\Q$ by row reduction. This proves existence over the required field.
+\end{proof}
+
+The representation just used is an existence argument. We do not search for its degree by successive guesses. A terminating elimination procedure will produce a polynomial, and we will bound its work uniformly.
+
+\topic{Eliminating after specialization}
+Substitute the actual input $b$ first. For each retained coordinate $i$ order all other variables, including $t$, ahead of $x_i$ in pure lexicographic order. Run Buchberger's algorithm over $\Q$ on the augmented list. The elimination property can be seen directly here.
+
+Take a nonzero univariate polynomial in $J$ from Lemma~\ref{finitezeros}. Its leading monomial is a power of $x_i$. Some leading monomial in the computed basis divides that power. Hence it too is a pure power of $x_i$. Every monomial involving another variable would be larger in the chosen order. The whole basis element therefore belongs to $\Q[x_i]$. Call it $P_i$. It cannot be a nonzero constant since $J$ has a solution.
+
+A single symbolic formula obtained for a generic right-hand side could require division by a coefficient that vanishes at a particular margin. Specializing first makes a zero coefficient an ordinary branch of the algorithm. The remaining question is whether the amount of work on these branches is uniformly bounded.
+
+\topic{A fixed elimination procedure}
+Specify the following version of the basis computation.
+\begin{enumerate}
+\item Delete zero generators, normalize nonzero ones to be monic and keep their order. Queue each unordered pair once.
+\item Remove the oldest pair. Form its $S$-polynomial by matching the least common multiple of its leading monomials and subtracting.
+\item Divide by the current list in order. At each step reduce the leading term by the first applicable divisor. If none applies, move that term to the remainder.
+\item Append a nonzero monic remainder and queue its pairs with the older entries. Never requeue a processed pair. Stop on an empty queue.
+\end{enumerate}
+The usual basis criterion applies because every pair has either reduced to zero or acquired a representation using the appended remainder. In the latter case all monomial products in the representation lie strictly below the canceled least common multiple. This is the standard $S$-polynomial criterion \cite{CLO}.
+
+\topic{Why termination is uniform}
+\begin{lemma}\label{tree}
+Fix the number of generators and variables and a finite set of monomials containing the support of every initial generator. The preceding procedure has a uniform finite bound on its number of field operations and the sizes of all supports.
+\end{lemma}
+\begin{proof}
+Make a tree of possible finite computation histories. Keep the ordered monomial supports, the pending pairs, the current dividend and remainder supports, and the position in the procedure. Coefficient values are omitted. The initial supports have finitely many possibilities.
+
+At any one subtraction the possible output support is contained in the union of two specified finite sets of monomials. The only uncertainty is which terms cancel. Thus there are finitely many children. We may even allow some cancellation patterns that never occur, provided leading terms required to cancel do cancel.
+
+Suppose an infinite path existed. During any one division the leading monomial of the working dividend strictly decreases whenever it is processed. Lexicographic monomial order on a fixed number of variables is a well-order, so a single division cannot go on forever.
+
+Each nonzero remainder has leading monomial outside the current leading monomial ideal. Appending it strictly increases that ideal. An infinite sequence of append operations would violate the ascending chain condition for monomial ideals. Equivalently, the exponent vectors of the new leading monomials would form a sequence in $\N^{m_0+1}$ with no earlier vector componentwise below a later one, contradicting Dickson's lemma.
+
+After a last append operation only finitely many pairs remain. Each is processed once with a finite division. These alternatives exhaust an infinite computation, so no infinite path exists.
+
+A finitely branching tree of unbounded depth would have an infinite path by repeatedly choosing a child with unbounded remaining depth. Hence the history tree is finite. At each node the displayed supports give finite bounds on the elementary coefficient work for that operation. Taking maxima over the tree proves both assertions.
+\end{proof}
+
+\lead{Quantifier check}
+Termination on each rational input by itself would not prove the lemma. For example, a loop that counts down a margin terminates on every input. A path in the associated abstract tree could still continue forever. The two strictly ordered quantities above rule out such a path even when its successive finite pieces come from different inputs.
+
+\topic{Coefficient lengths}
+Store a rational number as a signed numerator and positive denominator. If two such numbers have parts of at most $B_0$ bits, a product or quotient by a nonzero number uses at most $2B_0+O(1)$ bits per part. Addition uses
+\[
+             \frac ab+\frac cd=\frac{ad+bc}{bd}
+\]
+and has the same bound up to one carry. Repeating the bound $M_0$ times increases lengths by at most a constant times $2^{M_0}$.
+
+By Lemma~\ref{tree}, $M_0$ is a model constant here. This elementary estimate is therefore adequate. We will need a different argument for the precision-dependent arithmetic of \see{arith}, where the number of operations is unbounded.
+
+Use exact zero tests on integer numerators. Dividing by a nonzero coefficient can enlarge denominators but remains within the same bound. Clearing the constantly many denominators of each $P_i$ now gives a nonzero integer polynomial of degree $O(1)$ and coefficient length $O(L)$. Fast integer operations give total cost $\soft(L)$.
+
+\topic{Isolating coordinate roots}
+Replace the integer polynomial by its square-free part using a gcd with its derivative over $\Q$ and clearing denominators. Degrees strictly drop in the Euclidean algorithm. At fixed degree this takes a bounded number of rational operations with the same length estimate. Multiplicities disappear, but every distinct real root remains.
+
+We use the integer polynomial bounds of Sagraloff and Mehlhorn \cite[Theorems 2 and 36]{SM}. For square-free degree $n$ and coefficient bit length $\tau$, isolation and refinement to width at most $2^{-\kappa}$ have the bound
+\[
+              \soft\bigl(n(n^2+n\tau+\kappa)\bigr)
+\]
+in the integer case. Linear polynomials can be handled by direct rational division. Here $n$ is bounded, $\tau=O(L)$ and we take $\kappa=1$. Thus all roots are covered with cost $\soft(L)$, including separation of nearby roots.
+
+There is a small representation detail. We may round the endpoints of each interval outwards to multiples of $1/4$, increasing its length by at most $1/2$. A root of an integer polynomial $P(X)=\sum_{j=0}^n p_jX^j$ has magnitude at most
+\[
+             1+\max_{j<n}|p_j/p_n|.
+\]
+Indeed outside that radius the leading term dominates the sum of lower terms by a geometric series. The rounded endpoints use $O(L)$ bits. Rounding can merge previously separated intervals, which is harmless if each original rounded interval is kept in the list.
+
+\topic{Boxes without root matching}
+Take every Cartesian product of one retained interval per coordinate. There are at most $\prod_i\deg P_i$ such boxes. At least one contains $a$, since each $a_i$ is a real root of its own polynomial. Coordinates in some other product may come from mutually inconsistent solutions.
+
+Expand each side by $rC_I$ at each end. If its original endpoints were $l_i,h_i$, enumerate
+\[
+   \max(0,\ceil{l_i-rC_I})\le x_i
+       \le\min(N,\floor{h_i+rC_I}).
+\]
+Empty intervals contribute no candidates. Every remaining side contains at most $2rC_I+2$ integers. Test $Ax=b$ on the restored vectors and remove duplicates. By Theorem C the resulting list contains every mode.
+
+\lead{An algebraic example}
+For a two-by-two table with both first margins $h$, total $2h$ and odds four, the positive equation is
+\[
+                       t^2=4(h-t)^2.
+\]
+The two algebraic solutions are $2h/3$ and $2h$. The latter is farther than any fixed radius from the feasible interval as $h$ grows. A coordinate list for a complementary cell likewise includes $-h$. Pairing $2h/3$ with $-h$ does not even respect the margin equation. The box procedure tests both failures by integer comparisons.
+
+\topic{Certifying a candidate locally}
+The previous example might suggest that every spurious box is far outside the feasible set. We make no such assumption. Comparing $q$ at two widely separated candidates by expanding the factorial quotient could take time proportional to $N$. Instead we use fixed moves.
+
+For integer vectors write $u\sqsubseteq v$ if their signs are compatible and $|u_i|\le |v_i|$ for every coordinate. Let $\mathcal G$ consist of the minimal nonzero elements of $\ker_{\Z} A_I$ in this order. In each closed orthant, absolute values reduce the order to the coordinate order on $\N^{m_0}$. Dickson's lemma implies finiteness.
+
+For an explicit finite construction, subdivide each sign cone of the full kernel lattice as in \see{fan}. In a unimodular cone an integer vector is a sum of primitive generators without cancellation. A minimal nonzero vector must be a single generator. Collect the generators of all cones and discard those strictly dominating another. This gives exactly $\mathcal G$. The construction depends on the matrix alone and does not use the mode.
+
+\begin{lemma}\label{graver}
+A feasible $x$ is a mode if and only if $q(x+g)\le q(x)$ for every $g\in\mathcal G$ with $x+g\ge0$.
+\end{lemma}
+\begin{proof}
+Necessity is immediate. For sufficiency suppose $y$ strictly improves $x$. Write
+\[
+                      y-x=g_1+\cdots+g_t
+\]
+as a conformal sum of minimal moves. To obtain this decomposition choose a minimal nonzero move below the remaining displacement, subtract it and repeat. The integer one-norm decreases strictly. Each $x+g_j$ lies coordinatewise between $x$ and $y$ and is feasible.
+
+Write $F_i(n)=\log(n!)-n\log w_i$. Its forward differences $\log((n+1)/w_i)$ increase with $n$. Its cost for a downward step is $-\log(n/w_i)$, which increases as the starting point decreases. In either direction a succession of same-sign steps costs at least the sum of the costs computed separately from the original starting point. Summing over coordinates gives
+\[
+ \begin{aligned}
+  -\log q(y)+\log q(x)
+    &\ge \sum_{j=1}^t
+       \log\frac{q(x)}{q(x+g_j)} .
+ \end{aligned}
+\]
+The left side is negative, so some individual summand is negative. This contradicts the tests.
+\end{proof}
+
+\fig{\begin{tikzpicture}[scale=.64]
+\draw[sea,fill=sea!7] (1,1) rectangle (5,5);
+\draw[->] (0,0)--(6.3,0) node[right] {$x_1$};
+\draw[->] (0,0)--(0,6.3) node[above] {$x_2$};
+\draw[gray] (0,6)--(6,0);
+\foreach \i in {0,...,6}{\fill[navy] (\i,6-\i) circle (2pt);}
+\fill[sea] (3,3) circle (4pt);
+\draw[rust,very thick,->] (2,4.25)--(2.85,3.4);
+\draw[rust,very thick,->] (4.25,2)--(3.4,2.85);
+\node[anchor=west] at (3.4,5.65) {$a=(3,3)$};
+\end{tikzpicture}}{Two equal weights and total six. The illustrated box has extra slack. The adjacent points $(2,4)$ and $(4,2)$ improve toward the center by a factor $4/3$.}
+
+\topic{Finishing the preparation proof}
+The comparison just proved uses logarithms only for analysis. For a positive entry $g_i=k$ the exact factor in $q(x+g)/q(x)$ is
+\[
+              w_i^k\big/\prod_{j=1}^k(x_i+j).
+\]
+For $g_i=-k$ the factor is
+\[
+              w_i^{-k}\prod_{j=0}^{k-1}(x_i-j).
+\]
+Feasibility is checked first, so these are positive rationals. The move and its length are fixed. Clear the denominator and compare integers of $O(L)$ bits. Equality is allowed, preserving all ties.
+
+There are constantly many candidate points and moves. Lemma~\ref{graver} eliminates precisely the nonmodes among feasible candidates. If the fiber were nonempty a maximum would exist by finiteness, and its containing box would have survived the earlier tests. Thus an empty output certifies emptiness. Adding the costs of face selection, elimination, isolation, enumeration and certification proves Proposition~\ref{prepare}.
+
+\topic{A complete elimination in one coordinate}
+It is useful to see all the steps of a nontrivial algebraic branch calculation. Take equal first margins $h=6$, total $12$, weight two on the upper left cell and unit weights elsewhere. The affine equations reduce the table to
+\[
+                   (t,6-t,6-t,t).
+\]
+The primitive direction in these coordinates is $(1,-1,-1,1)$. The binomial equation becomes
+\[
+                 F(t)=t^2-2(6-t)^2=0.
+\]
+It has derivative $24-2t$. The only possible singular value $12$ is not a root. In the system augmented by $u(24-2t)-1$ each root lifts uniquely.
+
+The roots satisfy $12-6\sqrt2\in(3,4)$ and $12+6\sqrt2\in(20,21)$. These intervals can be checked with integer arithmetic. At $3,4,20,21$ the polynomial has values $-9,8,8,-9$, respectively. After expanding the closed interval $[3,4]$ by the radius one, the possible feasible first coordinates are $2,3,4,5$. The large branch may be removed by the total bound alone.
+
+The one-step mass ratio is
+\[
+                \frac{q(t+1)}{q(t)}
+                    =2\left(\frac{6-t}{t+1}\right)^2.
+\]
+At the four candidates this gives $32/9,9/8,8/25,1/18$. Thus the first two fail a forward test. The last candidate fails a backward test, since its predecessor has larger mass. At $t=4$ neither direction improves and the mode is certified. The exact fit lies below four. No comparison between an algebraic root and a rounding boundary was used.
+
+\topic{Candidate size in the three-layer table}
+In the numerical example of \see{prox} each layer has both margins equal to twice its parameter. Let the upper left counts be $t_i$ and abbreviate the parameters by $a_i$. The two stationarity equations for transfers from layer three to layers one and two can be written
+\[
+  t_i^2(2a_3-t_3)^2
+       =(2a_i-t_i)^2t_3^2,\qquad i=1,2.
+\]
+The linear equation is $\sum_i t_i=511$. Positivity of all cells lets us take the positive square roots in this particular example. Cross multiplication then gives $a_3t_i=a_i t_3$. The sum fixes $t_3=1$ and $t_1=t_2=255$.
+
+The simplification uses equality of opposite cells. The general algorithm can keep the squared equations. Inverting the determinant preserves the fit in either description.
+
+For illustration, suppose the intervals containing the desired upper left counts are centered at the fitted integers with radius $1/4$. Expanding by two permits deviations in $\{-2,-1,0,1,2\}$. The third layer's nonnegativity reduces its possible changes to $\{-1,0,1\}$. For change zero in the third layer there are five opposite pairs in the first two layers. For change $1$ there are four pairs summing to $-1$, and for change $-1$ four pairs summing to one. The expanded box thus leaves thirteen feasible points when the other entries are reconstructed from the margins.
+
+This number is larger than the seven obtained from exact strict proximity. The discrepancy is intentional. For example a displacement $(2,-1,-1)$ can be reduced toward the center by a single unit transfer. Each wider layer gains mass when its absolute deviation decreases. All the noncentral candidates have at least one positive and one negative deviation, so such a transfer is always available. A wider certified interval incurred only a bounded amount of additional local work.

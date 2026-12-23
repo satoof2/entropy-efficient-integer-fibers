@@ -1,0 +1,335 @@
+\ch{Directional scales}{Directional scales and rejection bounds}{scales}
+We have a mode and finitely many compatible coordinate systems. We next choose widths without searching along any ray. Every width must accomplish three tasks. It must be long enough that one block of travel costs at least a factor two in mass. It must be short enough that the product of widths is controlled by the target mass. Finally it must keep every affected cell displacement within the range of the arithmetic in \see{arith}.
+
+\topic{One direction at a time}
+Take any oriented generator $g=BU_je_i$ and put
+\[
+ G=\max_{j,i}\|BU_je_i\|_\infty\ge1,\qquad
+ M=\min_{h:g_h\ne0}(y_h+1).
+\]
+Here $h$ indexes original cells. Cells untouched by $g$ do not enter this minimum. Let
+\[
+   b_g=\min_{g_h<0}\floor{y_h/|g_h|}.
+\]
+There is a decreasing cell by the total equation. The feasible points on the ray are exactly the integers $0\le k\le b_g$. Define
+\[
+       r_g(k)=q(y+kg)/q(y)
+\]
+there and extend by zero for larger integers. Write $\rho=r_g(1)$ with this convention. The mode property gives $0\le\rho\le1$.
+
+We first define the scale and then derive constants which work for it. Take
+\[
+ \begin{aligned}
+ T&=2^{\floor{(\log_2 M)/2}},\\
+ u&=1-\rho+1/T,\\
+ s&=2^{\ceil{\log_2\max(1,1/u)}},\\
+ n&=D_0s .
+ \end{aligned}
+\]
+The multiplier $D_0$ will be a fixed power of two. In particular $s=1$ on a blocked ray and $s=T$ when $\rho=1$. A tied neighbor creates no singular division.
+
+\topic{Width computation in bits}
+We have
+\[
+              T\le\sqrt M<2T .
+\]
+The exponent for $T$ is half the position of the leading one of $M$, rounded down and counting positions from zero. If $b_g\ge1$, compute $\rho$ by the fixed products at the end of \see{modes}. Otherwise set it to zero. All operands have $O(L)$ bits.
+
+To round a ratio $P/Q>1$ to a power of two, put $e=\bits(P)-\bits(Q)$, where $\bits$ is the positive binary length. Then
+\[
+                  2^{e-1}<P/Q<2^{e+1}.
+\]
+Compare $P$ with $2^e Q$. A single comparison decides between $2^e$ and $2^{e+1}$, including equality. Applying this to $1/u$ when $u<1$ computes the width in $\soft(L)$ time with no log or square-root evaluation.
+
+Since $1/u\le T$ and $T$ itself is a power of two,
+\[
+                   1\le s\le T,\qquad n\le D_0\sqrt M.
+\]
+This last bound will later control the arithmetic for all original cells touched by the direction.
+
+\topic{The first difference of the loss}
+Temporarily assume $b_g\ge1$. Put
+\[
+  f(k)=-\log r_g(k),\qquad a_g=-\log\rho,\]and\[
+  D(t)=f(t+1)-f(t)
+\]
+for feasible arguments. Thus $D(0)=a_g\ge0$. For an increasing cell $g_h=b>0$, its contribution to $D(t)$ is
+\[
+          \sum_{\ell=1}^b\log\frac{y_h+tb+\ell}{w_h}.
+\]
+Subtracting the contribution at zero gives
+\[
+           \sum_{\ell=1}^b
+                 \log\left(1+\frac{tb}{y_h+\ell}\right).
+\]
+For a decreasing cell $g_h=-b$, one instead obtains
+\[
+           \sum_{\ell=0}^{b-1}
+              -\log\left(1-\frac{tb}{y_h-\ell}\right).
+\]
+Every denominator is positive. In the last expression $y_h-tb-\ell\ge1$ follows from feasibility of step $t+1$. In particular the displayed logarithms are used only on their proper domains.
+
+Each summand increases with $t$. Thus $D(t)$ is nondecreasing, $f$ is discretely convex, and $r_g$ is nonincreasing. We also need numerical bounds on the rate of increase.
+
+\topic{A lower bound from a single cell}
+Choose a changing cell attaining $y_h+1=M$. If it increases, the summand with $\ell=1$ alone gives
+\[
+ \log(1+tb/M)\ge \frac{tb}{M+tb}
+                         \ge\frac{t}{M+Gt}.
+\]
+The first inequality follows by integrating $1/(1+x)$ from zero to $tb/M$ and using its smallest value. If the cell decreases, take $\ell=0$ and use
+\[
+        -\log(1-tb/y_h)\ge tb/y_h
+                                 \ge t/(M+Gt).
+\]
+Again the integral formula proves the inequality. All other terms are nonnegative. Summing the estimates for $0\le t<k$ yields
+\begin{equation}\label{lowf}
+ f(k)\ge a_g k+\frac{k(k-1)}{2(M+Gk)}.
+\end{equation}
+The bound holds throughout the feasible interval. It is intentionally weak for $k$ near the end of a decreasing cell. A lower bound for the loss is enough to bound the mass above.
+
+\topic{An upper bound near the origin}
+For $M\ge4G$ and $0\le k\le M/(4G)$ all steps through $k$ are feasible. Indeed every changing cell has at least $M-1$ initial units and loses at most $M/4$.
+
+In the increasing case, $\log(1+x)\le x$ bounds a summand by $Gt/M$. In the decreasing case,
+\[
+       y_h-\ell\ge M-G\ge3M/4,
+         \qquad \frac{tb}{y_h-\ell}\le1/3.
+\]
+Using $-\log(1-x)\le2x$ for $0\le x\le1/2$ bounds each such term by $4Gt/M$. There are at most $mG$ terms altogether. Thus
+\[
+        0\le D(t)-a_g\le 4mG^2t/M .
+\]
+Summing as before gives
+\begin{equation}\label{highf}
+            f(k)\le a_g k+2mG^2 k(k-1)/M.
+\end{equation}
+Only this upper bound uses a restriction on the distance traveled. In particular we will use it on a short initial segment and will never extrapolate it to the geometric tail.
+
+\topic{Choosing the common multiplier}
+We give explicit conservative constants to make the dependence of later refinements clear. Choose $D_0$ to be the least power of two at least $32(G+1)$. We claim
+\[
+                        r_g(n)\le1/2.
+\]
+If $n>b_g$, this holds by the zero extension. Assume $n\le b_g$, so $\rho>0$. From the definition $su\ge1$. At least one of
+\[
+               s(1-\rho)\ge1/2,\qquad s/T\ge1/2
+\]
+holds. The first implies $a_g n\ge D_0/2$ by $-\log\rho\ge1-\rho$. Equation~\eqref{lowf} then gives the claim.
+
+In the second case $s\ge T/2>\sqrt M/4$. Thus $M\le16 n^2/D_0^2$ and $n\ge D_0\ge2$. The curvature term satisfies
+\[
+ \begin{aligned}
+ \frac{n(n-1)}{2(M+Gn)}
+ &\ge \frac1{4(M/n^2+G/n)}\\
+ &\ge \frac1{4(16/D_0^2+G/D_0)}
+       >\log 2 .
+ \end{aligned}
+\]
+This covers even a tie, for which the linear term vanishes. The proof does not compare a mass close to $1/2$ numerically with that threshold.
+
+\topic{All subsequent blocks}
+For $t+n\le b_g$ monotonicity of $D$ implies
+\[
+ f(t+n)-f(t)=\sum_{\ell=0}^{n-1} D(t+\ell)
+                     \ge\sum_{\ell=0}^{n-1}D(\ell)=f(n).
+\]
+If $k=qn+a'$ with $0\le a'<n$, apply this inequality successively to the first $q$ full blocks and use monotonicity on the remainder. Whenever $k$ is feasible and $q>0$ this gives $f(k)\ge q\log2$. For $q=0$ use $r_g(k)\le1$. Beyond the feasible interval the mass is zero. Thus in every case
+\begin{equation}\label{axisupper}
+            r_g(k)\le 2^{-\floor{k/n}}\qquad(k\in\N).
+\end{equation}
+If the first block already contains the whole support, only the bound by one is used inside that block. The envelope still assigns positive mass to infinitely many other blocks. The next estimates show that the resulting amount of wasted mass is bounded relative to the target.
+
+\topic{Finding a substantial initial segment}
+Set
+\[
+                   \eta=\frac1{16mG^2},\qquad
+                   l=\floor{\eta s}.
+\]
+We show $r_g(k)\ge1/2$ for $0\le k\le l$. If $l=0$, only $r_g(0)=1$ is required. This case covers every blocked direction.
+
+Otherwise $s\ge1/\eta\ge16$. Minimality of the rounded power gives $su<2$. Hence
+\[
+              1-\rho<2/s\le1/8,\qquad
+              a_g\le2(1-\rho)<4/s.
+\]
+Moreover $M\ge s^2\ge4G$, and $k\le\eta s\le M/(4G)$. We may use \eqref{highf}. Its two terms give
+\[
+            f(k)\le 4\eta+2mG^2\eta^2<\log 2 .
+\]
+In particular all the points in question are feasible. The same $\eta$ works for all orientations and all faces if we take $G$ to be their common maximum.
+
+\begin{prop}\label{widths}
+Each direction admits a computed power-of-two width $n=D_0s\le D_0\sqrt M$ satisfying \eqref{axisupper}. Its first $\floor{\eta s}+1$ points starting at the mode have relative mass at least $1/2$. All widths together cost $\soft(L)$ bit operations.
+\end{prop}
+
+\topic{How the two scales appear in a strip}
+For the running example take $a_1=a_2=h$ and $a_3=b_*\ge1$. Moving by one in either sign in a balanced layer with parameter $a$ gives ratio $(a/(a+1))^2$. The diagonal transfer changes two wide layers and has
+\[
+             \rho_{\rm diag}=(h/(h+1))^4,
+               \qquad M_{\rm diag}=h+1.
+\]
+Consequently $1-\rho_{\rm diag}\le4/(h+1)$, and $1/T$ is of order $1/\sqrt{h+1}$. The preliminary scale is comparable to $\sqrt{h+1}$.
+
+For the horizontal direction the two changing layers instead give
+\[
+ \rho_{\rm hor}=\left(\frac{h}{h+1}
+                        \frac{b_*}{b_*+1}\right)^2,
+ \qquad M_{\rm hor}=1+\min(h,b_*).
+\]
+With $b_*=1$ the preliminary scale is one, since $T=1$. This scale remains bounded even as the diagonal scale increases. If $b_*=0$ we remove the zero layer before constructing the fan and work in one dimension.
+
+The actual multiplier in Proposition~\ref{widths} is deliberately conservative. It differs from the half-height search of the rank-two experiment and the multiplier eight of the rank-three check.
+
+\topic{Combining directions without cancellation}
+Fix a label and abbreviate $g_i=BU_je_i$. Write
+\[
+             R_j(k)=R(U_jk).
+\]
+The set of feasible $k$ is downward closed in $\N^d$. To check this, consider each original cell. If all the generator entries there are nonnegative, every tuple keeps the cell nonnegative. If they are nonpositive, reducing any coordinate can only increase the cell. Both arguments include unchanged cells.
+
+For feasible $k$ the nonzero vectors $k_i g_i$ are conformal within the cone. Apply the same finite-difference inequality as in Lemma~\ref{graver}, now with starting point $y$. It gives
+\[
+ -\log R_j(k)\ge\sum_i-\log r_{g_i}(k_i).
+\]
+Each separate endpoint is feasible by downward closure. Exponentiating and using zero extension outside the support proves
+\begin{equation}\label{product}
+        R_j(k)\le\prod_i r_{g_i}(k_i)
+            \le 2^{-\sum_i\floor{k_i/n_{ji}}}.
+\end{equation}
+The product inequality has only one useful direction here. Lower bounds on individual axis masses cannot simply be multiplied to obtain a lower bound in the interior.
+
+\topic{A simplex for the reverse estimate}
+For clarity extend the integer negative log mass to the nonnegative real orthant. On each unit interval interpolate the values
+\[
+                   \log(n!)-n\log w_h
+\]
+linearly in the corresponding cell. The slopes are the increasing forward differences already used. The sum of these interpolants, denoted by $\Psi$, is convex and agrees exactly with $-\log q$ at lattice points.
+
+For the chosen label put $l_i=\floor{\eta s_i}$ and consider the convex hull of
+\[
+                         y,\quad y+l_i g_i\quad(1\le i\le d).
+\]
+All vertices are feasible and their values of $\Psi$ are at most $\Psi(y)+\log2$ by Proposition~\ref{widths}. Convexity bounds $\Psi$ by this same quantity throughout the hull. At every integer point of the hull we conclude that the relative mass is at least $1/2$.
+
+This argument uses the convex extension only between endpoints. In particular it does not replace $\Psi$ by the smooth center objective, which could change the endpoint comparison.
+
+\topic{Keeping short axes in the count}
+Consider the integer box
+\[
+             0\le k_i\le \floor{l_i/d}.
+\]
+If $l_i=0$ we require $k_i=0$ and omit its ratio below. For the remaining indices,
+\[
+                 \sum_{i:l_i>0} k_i/l_i\le1.
+\]
+These numbers are the coefficients of the noncentral vertices in a convex combination. The unused coefficient is assigned to $y$. Thus every such tuple lies in the preceding simplex after the coordinate map.
+
+The number of choices on axis $i$ is
+\[
+       1+\floor{\floor{\eta s_i}/d}
+       =1+\floor{\eta s_i/d}\ \ge\ \eta s_i/d .
+\]
+This calculation keeps a factor one even when the interval has zero geometric length. A continuous volume estimate would vanish in that event.
+
+Distinct tuples in one cone map to distinct points. Hence with $V_j=\prod_i n_{ji}$,
+\begin{equation}\label{boxmass}
+       Z\ge \tfrac12\left(\frac{\eta}{dD_0}\right)^d V_j .
+\end{equation}
+The estimate is for each cone individually. The central point may have been counted in all their boxes, so we do not add the lower bounds as if the boxes were disjoint.
+
+\topic{Proposal mass and entropy}
+One coordinate of the geometric envelope has total mass
+\[
+           \sum_{k\ge0}2^{-\floor{k/n}}
+               =n\sum_{t\ge0}2^{-t}=2n .
+\]
+Using the product form, the labeled mass is $W=2^d\sum_j V_j$. Put
+\[
+       C_1=2(dD_0/\eta)^d,\qquad C=2^d J C_1 .
+\]
+Equation~\eqref{boxmass} gives
+\[
+              V_j\le C_1 Z,\qquad Z\le W\le C Z .
+\]
+The middle inequality follows by summing the dominating masses, with at least one label at each point. With finitely many possible faces the constants can be replaced by their maxima over positive dimensions.
+
+Finally the most probable output has probability $1/Z$. Every possible output therefore has information content at least $\log_2 Z$. Taking expectations gives
+\begin{equation}\label{address}
+              \log_2 V_j\le H+\log_2 C_1 .
+\end{equation}
+This is a bound on every complete address, even in a rarely chosen cone. It allows one such address to be completed on success. The rest of the proof will show that the expected number of bits spent before that completion stays bounded.
+
+\topic{All six widths for the numerical table}
+Continue with the table $(255,255,1)$ and unit weights. The lifted primitive directions have largest entry magnitude $G=1$, hence $D_0=64$. In the diagonal direction transferring one unit between the two large layers,
+\[
+              M=256,\qquad T=16,\qquad
+                    \rho=(255/256)^4 .
+\]
+To determine $s$ without a decimal approximation use
+\[
+               0<1-(255/256)^4<4/256 .
+\]
+This follows by factoring $1-x^4=(1-x)(1+x+x^2+x^3)$ for $x=255/256$. Therefore
+\[
+          1/16<u<1/16+1/64=5/64 .
+\]
+The inverse $1/u$ lies strictly between $64/5$ and $16$. The smallest admissible power is $16$ and the full width is $1024$.
+
+For the transfer between either large layer and the small layer,
+\[
+             M=2,\quad T=1,\quad
+                    \rho=(255/256)^2/4 .
+\]
+Thus $u>1$, giving $s=1$ and $n=64$. By symmetry the two diagonal rays have width $1024$ and the four remaining rays have width $64$. The values are deliberately larger than necessary on this finite example. In particular the small layer permits only a single step starting at the mode.
+
+\topic{Normalization without a mass sum}
+Every diagonal ray occurs in two sectors and no sector has both diagonal rays. Four labels therefore have $V_j=1024\cdot64=65536$ and the remaining two have $V_j=64^2=4096$. Consequently
+\[
+ \begin{aligned}
+    \sum_j V_j&=4\cdot65536+2\cdot4096\\
+               &=270336,\\
+    W&=4\cdot270336=1081344.
+ \end{aligned}
+\]
+The four larger labels each have probability $8/33$ and the two smaller labels each have probability $1/66$. These add to one. Drawing one of the larger sectors then choosing block $(0,0)$ and prescribing one specific address has probability
+\[
+             \frac8{33}\,\frac14\,\frac1{65536}
+                      =\frac1{1081344}.
+\]
+For a smaller sector the corresponding product is
+\[
+             \frac1{66}\,\frac14\,\frac1{4096}
+                      =\frac1{1081344}.
+\]
+Thus all first-block labeled points have equal proposal mass even though the address lengths of the two kinds of label differ by four bits.
+
+\topic{A sharper check on the example}
+We can verify the order of the target mass independently for this whole family. For the two large layers of parameter $h$ write
+\[
+       F_h(k)=\prod_{\ell=1}^{|k|}
+                \left(\frac{h-\ell+1}{h+\ell}\right)^2
+\]
+for $|k|\le h$ and zero elsewhere. This is the relative mass of one layer. If the small layer has parameter one, relative masses at deviations $-1,0,1$ are $1/4,1,1/4$. Summing first over its deviation gives
+\[
+      Z=\sum_{k\in\Z} F_h(k)^2+
+                 \tfrac12\sum_{k\in\Z}F_h(k)F_h(k+1).
+\]
+The two side sums agree by the symmetry $F_h(-k)=F_h(k)$. Applying $2ab\le a^2+b^2$ shows
+\[
+             \sum_k F_h(k)^2\le Z\le
+                         \tfrac32\sum_k F_h(k)^2 .
+\]
+For $1\le k\le h$, use $-\log(1-x)\ge x$ on each ratio to obtain
+\[
+      -\log F_h(k)\ge
+            2\sum_{\ell=1}^k\frac{2\ell-1}{h+\ell}
+                  \ge k^2/h.
+\]
+For $1\le k\le h/2$, writing the reciprocal ratio as $1+(2\ell-1)/(h-\ell+1)$ gives instead
+\[
+                       -\log F_h(k)\le4k^2/h.
+\]
+Thus summing at least through $\floor{\sqrt h/2}$ gives a constant times $\sqrt h$ as a lower bound, while comparison with the integral of $\exp(-2x^2/h)$ gives the matching upper bound. The factor $1/2$ in the lower range keeps it within $h/2$ even for small $h$.
+
+We conclude that $Z$ is comparable to $\sqrt h$ in a strip with only three possible transverse values. The two kinds of cone volumes have orders $\sqrt h$ and one respectively. This confirms directly why a single direction can carry the entire growing part of the entropy scale. Neither of these finite sums is needed for generating the label.

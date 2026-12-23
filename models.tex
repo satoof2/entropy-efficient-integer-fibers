@@ -1,0 +1,143 @@
+\ch{Statistical derivations}{Derivations for the statistical models}{models}
+We verify the reductions used in \see{apps}. In each case we specify the types counted by the output, the rows of the integer matrix and the factors that disappear after conditioning. A bijective change of coordinates preserves the list of probabilities and therefore preserves entropy.
+
+\topic{Exponential tilts}
+If $X_i$ are independent Poisson counts with positive means $\lambda_i$, the joint probability at $x$ is
+\[
+                 \exp(-\sum_i\lambda_i)
+                       \prod_i\frac{\lambda_i^{x_i}}{x_i!}.
+\]
+Conditioning on a nonempty fiber removes the prefactor. More generally suppose
+\[
+                    \log\lambda=\log w+A^\top\theta .
+\]
+Then $\lambda^x=w^x\exp(\theta^\top b)$ on the fiber. The last factor is constant and disappears as well. The fixed rational activities need only represent the law after removal of this tilt. We do not need a numerical value of an unknown nuisance parameter $\theta$.
+
+The total row implies the same conclusion for multinomial data. In the multinomial mass $N!\prod_i p_i^{x_i}/x_i!$ the factor $N!$ is constant, and a common change of scale in all $p_i$ contributes only a constant power of that scale.
+
+\topic{Grouped binary data}
+Use two types per group, success and failure, in that order. For $s$ groups use a row of ones, the $s$ group indicators and the indicator of the success types. For two groups the explicit matrix is
+\[
+              \begin{pmatrix}
+              1&1&1&1\\
+              1&1&0&0\\
+              0&0&1&1\\
+              1&0&1&0
+              \end{pmatrix}.
+\]
+The redundant total row is convenient for the uniform convention. Right-hand side $(N,c,N-c,r)$ gives the table
+\[
+                       (t,c-t,r-t,N-c-r+t).
+\]
+Its nonnegative range is $\max(0,r+c-N)\le t\le\min(r,c)$. With activities $(\omega,1,1,1)$, multiplying the factorial mass by $c!(N-c)!$ gives the formula of \see{apps}.
+
+For independent Bernoulli observations within each group, success odds $\lambda_i$ contribute $\lambda_i^{t_i}(1+\lambda_i)^{-c_i}$ times the binomial coefficient. The denominator is fixed by the group sizes. Writing $\lambda_i=\lambda_0\omega_i$, the product of the $\lambda_0$ powers is $\lambda_0^r$. In particular a common logistic intercept cancels exactly.
+
+\topic{The third group}
+With $s=3$, the group rows give failures $c_i-t_i$ and the total-success row gives $t_3=r-t_1-t_2$. The allowed integer pairs obey
+\[
+             0\le t_i\le c_i\ (i=1,2),\qquad
+             r-c_3\le t_1+t_2\le r .
+\]
+The integer kernel in success counts consists of vectors $(u,v,-u-v)$. The failures change by the negatives of these amounts. Its basis is integral without any parity condition, giving the six sectors used throughout the paper.
+
+If $\omega_2=\omega_3=\omega$, summing over $t_2+t_3=s_*$ yields
+\[
+   \omega^{s_*}\sum_t\binom{c_2}t\binom{c_3}{s_*-t}
+       =\omega^{s_*}\binom{c_2+c_3}{s_*}.
+\]
+The identity follows by taking a coefficient of $(1+z)^{c_2}(1+z)^{c_3}$. With different odds the generating polynomial has two distinct roots whenever both group sizes are positive, so it cannot be a single power of one linear factor. The direct joint sampler requires no merging identity.
+
+\topic{All two-way margins}
+For clarity in this chapter $K$ denotes the number of layers. Use types $(a,b,i)$ for $a,b\in\{0,1\}$ and $1\le i\le K$. Take the total row and incidence rows for each possible value of each pair
+\[
+                         (a,i),\quad(b,i),\quad(a,b).
+\]
+A row is one exactly on the types matching the given pair. The first two families specify the row and column sums within layer $i$. Denote its total by $n_i$, its first row sum by $r_i$ and first column sum by $c_i$. Then the sole possible table with upper left count $t_i$ is
+\[
+ \begin{pmatrix}
+       t_i&r_i-t_i\\
+       c_i-t_i&n_i-r_i-c_i+t_i
+ \end{pmatrix}.
+\]
+Thus
+\[
+ l_i=\max(0,r_i+c_i-n_i)\le t_i
+                  \le u_i=\min(r_i,c_i).
+\]
+
+Let $T$ be the prescribed aggregate upper left count. Summing the four entries across layers gives respectively
+\[
+ T,\quad \sum r_i-T,\quad \sum c_i-T,\quad
+           \sum(n_i-r_i-c_i)+T .
+\]
+These must agree with the third family of margins. Conversely this agreement, consistency of the two totals in each layer and the single equation $\sum t_i=T$ suffice for all two-way constraints.
+
+For the full input also check that the supplied total equals $\sum_i n_i$. The compressed data admit an integer table precisely when all intervals are nonempty and
+\[
+                       \sum l_i\le T\le\sum u_i.
+\]
+Indeed, begin at the lower bounds and place the remaining units into successive layers up to their capacities. This construction works because each layer permits every intermediate integer. The earlier example of a semigroup hole shows why this specialized simplification does not extend to every matrix.
+
+\topic{Dimension and boundaries}
+For a kernel displacement the first two margin families force the change within layer $i$ to be
+\[
+                      \begin{pmatrix}z_i&-z_i\\-z_i&z_i\end{pmatrix}.
+\]
+The aggregate family requires precisely $\sum z_i=0$. Thus without structural zeros the kernel dimension is $K-1$ and the integer kernel is generated freely by $e_i-e_K$ for $i<K$ in layer coordinates. Every change of the first $K-1$ entries determines an integral change of the last.
+
+For $K=3$ take $t_i=a_i$ at the center of the balanced example. Subtracting these values gives precisely $(u,v,-u-v)$. If $a_3=0$, then $u+v=0$ identically and the residual dimension is one when both other layers are positive. If instead $T=\sum l_i$ every layer is at its lower endpoint. This forces a point even though the unreduced kernel still has dimension two.
+
+\topic{The odds in each layer}
+Write the four fixed weights as $w_{00i},w_{01i},w_{10i},w_{11i}$. Substitution of the four counts gives a constant
+\[
+             w_{01i}^{r_i}w_{10i}^{c_i}
+                         w_{11i}^{n_i-r_i-c_i}
+\]
+times $\omega_i^{t_i}$, where
+\[
+                  \omega_i=\frac{w_{00i}w_{11i}}{w_{01i}w_{10i}}.
+\]
+The constant is defined even when one exponent is negative because all activities are positive. It need never be computed. Multiplying the remaining factorial expression by $c_i!(n_i-c_i)!$ yields
+\[
+          \omega_i^{t_i}\binom{c_i}{t_i}
+                              \binom{n_i-c_i}{r_i-t_i}.
+\]
+For fixed $\sum t_i=T$, replacing $\omega_i$ by $z\omega_i$ for every $i$ multiplies all masses by $z^T$. This proves the cancellation used in the residual comparison.
+
+\topic{Structural zeros and hierarchies}
+A structural zero forbids a type regardless of the data. Delete that column and its activity. Inserting zero at the deleted position recovers the table and contributes a factor one to the factorial mass. A forced zero from the observed margins is removed later by Lemma~\ref{facelemma}. Both operations preserve the law under restoration.
+
+For a finite product of category sets let $c$ range over allowed cells. For each designated set of coordinates $S$ and each pattern $u$ on it, include the row
+\[
+                       A_{(S,u),c}={\bf1}_{\{c_S=u\}} .
+\]
+Append the total row. The log mean of a hierarchical Poisson model with fixed offsets can be written
+\[
+            \log\lambda_c=\log w_c+\theta_0+
+                          \sum_S\theta_{S,c_S}.
+\]
+This is exactly the tilt representation above. Conditioning on the indicated margins eliminates every displayed parameter except the fixed offsets. The design and allowed cells are held fixed as the observations vary.
+
+\topic{Ranking counts}
+Fix $k$ items and take one column for each allowed complete ranking $\sigma$. For every pair $a<b$ include a row indicating whether $a$ precedes $b$ in $\sigma$. Together with the total row these constraints record the electorate size and pairwise totals. A vector $x_\sigma$ gives the multiplicities of the rankings.
+
+For independent ballots with probabilities proportional to
+\[
+           w_\sigma\exp\left(\sum_{a<b}
+                    \theta_{ab} A_{(a,b),\sigma}\right)
+\]
+the multiplicity vector has multinomial mass. Holding the comparison totals fixed removes the exponential tilt. Hence the sampler returns exactly the conditional ranking counts. To return a sequence of individually ordered ballots would require an additional random permutation and a different output-length analysis.
+
+\topic{A finite simulation test}
+Suppose $X_0$ has the null conditional law given the observed margins. Generate $X_1,\ldots,X_M$ independently with the same law and set $s_i=S(X_i)$. For a test rejecting at large values define
+\[
+                 p_*=\frac{1+\#\{i\ge1:s_i\ge s_0\}}{M+1}.
+\]
+For each index $i$ let $r_i$ count all indices, including itself, with score at least $s_i$. Among any fixed list at most $k$ indices have $r_i\le k$, as is seen by ordering the scores decreasingly and giving a tie the last rank in its group. Conditional exchangeability implies
+\[
+           \Pr(p_*\le u\mid b)
+             \le\frac{\floor{u(M+1)}}{M+1}\le u
+                 \quad(0\le u\le1).
+\]
+This proof includes ties without injecting auxiliary randomness. It controls the rejection probability of the simulation test. The exact conditional tail sum for a specified observed score is a separate deterministic quantity.

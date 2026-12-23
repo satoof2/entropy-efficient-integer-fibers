@@ -1,0 +1,171 @@
+\ch{A common fan}{A common unimodular fan}{fan}
+Fix one of the possible real faces. In this and the subsequent chapters $d=r>0$ denotes its kernel dimension. The point $y$ supplied by \see{modes} will serve as the origin for sampling. The fan itself can be constructed before $y$ is known.
+
+We need three properties simultaneously. A lattice point in each cone should have a unique tuple of nonnegative integer coordinates. The generators of a cone should move each original cell in compatible directions. Finally the number of cones containing a point should be readable from the zero pattern of its tuple. The third property is used when a point is known only to limited precision.
+
+\topic{Coordinates of the full lattice}
+Put $\Lambda=\{h\in\Z^{m_0}:A_Ih=0\}$. Integer row and column transformations in Smith normal form give unimodular matrices $P,Q$ such that
+\[
+                   PA_IQ=(D\ \ 0)
+\]
+after zero rows are suppressed, where $D$ is a nonsingular diagonal block. For $h=Qv$ integral, $v$ is integral as well. The equation is exactly that the first $m_0-d$ coordinates of $v$ vanish. Thus the last $d$ columns of $Q$ give a matrix $B$ with
+\[
+                     B\Z^d=\Lambda.
+\]
+The map is injective over $\R$ as well as over $\Z$.
+
+A basis of the real kernel made up of integer vectors can miss lattice points. For the total row on three cells take
+\[
+                 b_1=(1,0,-1),\quad b_2=(0,1,-1).
+\]
+The pair $b_1+b_2,b_1-b_2$ spans the same plane. Its integer combinations have first two coordinates of equal parity. Starting from $(0,0,1)$ one could never reach $(1,0,0)$ with these coordinates. Distinct missing residue classes cannot be repaired by accepting more frequently on the represented points.
+
+\topic{Sign regions}
+For row $B_i$ of $B$, the sign of $B_i z$ records whether the displacement increases, decreases or leaves cell $i$ unchanged. Discard rows identically zero when forming the hyperplane arrangement
+\[
+                         B_i z=0 .
+\]
+Use the closures of the full-dimensional regions and all their faces. Each closed region is specified by a choice of inequalities $\sigma_i B_i z\ge0$ with $\sigma_i\in\{-1,1\}$.
+
+Two such regions meet by setting to zero all forms on which their signs disagree. Each of these equalities defines a supporting face in either region. Their intersection is again a face. Adding all lower faces therefore gives a fan, meaning a collection closed under taking faces in which every pair meets in a face of each.
+
+\begin{lemma}
+The fan is finite, rational, complete and pointed. Each of its cones consists of pairwise sign-compatible displacements in the original cells.
+\end{lemma}
+\begin{proof}
+There are finitely many integer forms and sign assignments. Any point on the hyperplanes is a limit of points outside their finite union. A subsequence has constant signs, so the point lies in the corresponding closed region. This gives completeness.
+
+If both $z$ and $-z$ belong to a region, every form must vanish at $z$. The injectivity of $B$ implies $z=0$. The assertion about signs follows directly from the defining inequalities, with zero compatible with either sign.
+\end{proof}
+
+\topic{A compatible triangulation}
+We explain one construction, since independently triangulating each closed cone can make its boundary inconsistent with a neighbor. For every nonzero face $F$ choose one rational ray in its relative interior. The sum of the primitive extreme generators works. Any proper supporting inequality is strict on at least one of them and weak on the others.
+
+Process faces in increasing dimension. A ray needs no subdivision. When the proper faces of $F$ have already been triangulated, cone their boundary triangulation from the selected interior ray. More explicitly, adjoin the ray to every maximal simplex of every facet of $F$.
+
+To see why this works, intersect $F$ with a positive level set of a linear functional strictly positive away from the origin. On a sign cone one may take $\sum_i\sigma_i B_i z$. It equals $\|Bz\|_1$ there, so the slice at one is compact. The chosen ray gives an interior point of the slice. Every other point lies on a unique segment from that point to the boundary, extended until first exit. Coning the boundary simplices therefore covers the slice and gives intersections along common faces.
+
+Taking positive multiples restores the cone. Since the triangulation of a proper face was fixed before extending either neighbor, the two restrictions coincide. Every maximal cone now has $d$ linearly independent primitive lattice generators. Their determinant may still have magnitude greater than one.
+
+\topic{Index and a missing point}
+Let $U=(u_1,\ldots,u_d)$ be the primitive generator matrix of a maximal simplicial cone. Its index is
+\[
+                  \mu(U)=|\det U| .
+\]
+This is the index of $U\Z^d$ in $\Z^d$, as follows by integer diagonalization. Representatives for the quotient are the lattice points in the half-open parallelepiped
+\[
+           \Pi_U=\{U\alpha:0\le\alpha_i<1\}.
+\]
+Indeed, given an integer $z$, subtract $U\floor{U^{-1}z}$ with the floor applied componentwise. The result is integral and in $\Pi_U$. Two representatives in the same class have coordinate vectors differing by an integer vector in $(-1,1)^d$, hence coincide.
+
+For example take $u_1=(1,0)$ and $u_2=(1,2)$. The integer point $(1,1)$ uses coordinates $(1/2,1/2)$. Inserting its ray gives two cones of determinant one. The higher-dimensional procedure must also handle points lying in a proper face.
+
+\topic{A simultaneous star subdivision}
+Choose a maximal cone of largest index $M>1$. Take a nonzero lattice point $p=U\alpha$ in $\Pi_U$ and divide by the gcd $t$ of its coordinates to obtain the primitive vector $v=p/t$. Put
+\[
+       S=\{i:\alpha_i>0\},\qquad
+       \beta_i=\alpha_i/t\quad(i\in S).
+\]
+Then $0<\beta_i<1$ and $v$ lies in the relative interior of the face generated by $u_i$, $i\in S$. Call it $F$. At least two coefficients are positive, since a primitive ray has no lattice point strictly between zero and its generator.
+
+In every maximal cone containing $F$, retain its other generators and replace one generator of $F$ by $v$, making one child for each possible replacement. The primitive generators along $F$ are the same in every parent. In particular the numbers $\beta_i$ used by this operation are identical on both sides of any shared face.
+
+\begin{lemma}\label{star}
+The replacement is a complete simplicial fan subdivision. For a parent $U'$ and a replaced generator $u_i$ its child's index is $\beta_i\mu(U')$.
+\end{lemma}
+\begin{proof}
+Write a point of the parent in nonnegative real coordinates $a_j$. Choose a minimizing index in
+\[
+                     \lambda=\min_{i\in S} a_i/\beta_i .
+\]
+Subtracting $\lambda v$ leaves nonnegative coefficients with at least that chosen coordinate zero. Thus the original point is in the corresponding child. Ties between minimizing indices put it on the common face of their children. This also describes the entire intersection of two children.
+
+A face containing $F$ inherits the same minimum rule. On a face missing any generator from $F$, one of the numerators is zero throughout and the face remains unsplit. Consequently the change agrees on every intersection with a neighbor.
+
+Expand the determinant along the replaced column $v=\sum_{j\in S}\beta_j u_j$. All terms except the one for $i$ vanish by repetition of columns. The remaining determinant has magnitude $\beta_i\mu(U')$, a positive integer. This also proves independence in each child.
+\end{proof}
+
+\topic{Termination and integral coordinates}
+Order the pair
+\[
+        (\text{largest index},\
+            \text{number attaining it})
+\]
+lexicographically. Every affected cone is replaced by children of strictly smaller index. At least one cone of largest index is affected. No new cone of that index is created. Thus the pair strictly decreases, and the process stops with largest index one.
+
+In the final fan write $C_j=U_j\R_{\ge0}^d$ for the maximal cones, $1\le j\le J$. Since $U_j^{-1}$ is integral,
+\[
+       C_j\cap\Z^d=U_j\N^d,\qquad
+       k=U_j^{-1}z .
+\]
+Every lattice point of a labeled cone has a unique such tuple. All subdivisions stayed inside the original sign cones. Hence the original-cell directions $g_{ji}=BU_je_i$ are pairwise conformal within a label.
+
+All these constructions are finite and effective. For instance a parallelepiped can be searched inside the coordinate bounds given by sums of absolute generator entries. These bounds may be expensive functions of the fixed matrix. They have no dependence on the observed counts.
+
+\topic{Which labels contain a point?}\label{sec:labels}
+For $z=U_j k$ write $S(k)=\{i:k_i>0\}$. The minimal face in $C_j$ containing $z$ is
+\[
+       F_j(k)=\operatorname{cone}
+                     \{U_je_i:i\in S(k)\}.
+\]
+We include the zero cone when the set is empty. For any other maximal cone $C_h$, the intersection $C_j\cap C_h$ is a face. If it contains $z$, it must contain the minimal face of $z$ in $C_j$. Conversely containment of that face suffices. We have proved
+\[
+        m(z)=\#\{h:F_j(k)\subseteq C_h\}.
+\]
+For each $j$ and each of the $2^d$ possible patterns this is a fixed integer. It is computable by checking the signs of coordinates of the indicated generators in every other cone.
+
+With a mere covering by closed cones another cone might cut through the interior of $C_j$. Then membership in that cone could change with all coordinates positive. The zero-pattern rule would fail, and the later probability estimate would miss such changes.
+
+\topic{The fan in the running example}
+In the three-layer coordinates the forms are, up to signs and repetition,
+\[
+                           u,\ v,\ u+v.
+\]
+Each consecutive pair of rays from \see{picture} has determinant one in cyclic order. No further refinement is needed. The multiplicity at the origin is six, on an open ray two and in an open sector one.
+
+\fig{\begin{tikzpicture}[scale=.51]
+\fill[sea!15] (0,0)--(3,0)--(3,-3)--cycle;
+\foreach \x/\y in {3/0,0/3,-3/3,-3/0,0/-3,3/-3}
+\draw[navy,->,thick] (0,0)--(\x,\y);
+\foreach \x/\y/\k in {0/0/6,2/0/2,2/-1/1}
+\node[fill=white,inner sep=1pt,text=rust] at (\x,\y) {\k};
+\begin{scope}[xshift=5cm,yshift=-2cm]
+\draw[step=1cm,gray!45] (0,0) grid (6,4);
+\fill[sea!22] (0,0) rectangle (2,2);
+\draw[sea,very thick] (0,0) rectangle (2,2);
+\draw[navy,thick] (0,0) rectangle (6,4) (0,2)--(6,2) (2,0)--(2,4) (4,0)--(4,4);
+\draw[rust,thick] (0,1)--(2,1) (1,0)--(1,2);
+\node at (3,-.7) {$k_1$};
+\node at (-.6,2) {$k_2$};
+\end{scope}
+\end{tikzpicture}}{Left, multiplicities in the six-cone fan. Right, blocks in the coordinates of the shaded cone. One bit per axis splits the first block into four rectangles. Each drawn square represents a range of integer addresses.}
+
+The same coordinates will serve for every subsequent step. In particular, for generators $(1,-1),(1,0)$ the axes touch different collections of layers. The distinction determines the widths and later determines which factorials must be expanded together.
+
+\topic{An insertion shared by two cones}
+The running table already has determinant-one sectors. To see the extra step needed for a more general matrix, consider the following local configuration in three lattice coordinates:
+\[
+ \begin{aligned}
+ u_1&=(1,0,0),&u_2&=(1,2,0),\\
+ u_3&=(0,0,1),&u_4&=(0,0,-1).
+ \end{aligned}
+\]
+Take the cone spanned by $u_1,u_2,u_3$ and its neighbor spanned by $u_1,u_2,u_4$. Both have index two. Their intersection is the two-dimensional face spanned by $u_1,u_2$. The point $v=(1,1,0)$ is the half-sum of those two generators.
+
+Subdividing the upper cone alone leaves the lower cone with its old two-dimensional face. The new upper child generated by $u_1,v,u_3$ then meets the lower cone in the sector generated by $u_1,v$. This sector has dimension two but is a proper subset of the old two-dimensional face. It cannot be a face of the lower cone. In particular $v$ is now a ray on one side and an interior point of a two-dimensional face on the other.
+
+The simultaneous replacement makes four children, obtained by choosing one of the pairs
+\[
+                         (u_1,v),\quad(v,u_2)
+\]
+and one of $u_3,u_4$. All determinants have magnitude one. At a point of the open ray through $v$, all four local labels are present. On either adjacent open two-dimensional sector precisely two of these labels are present. This example explains why the multiplicity table must be constructed after all shared subdivisions.
+
+\topic{Recovering a tuple}
+For our three-layer sector let
+\[
+             U=\begin{pmatrix}1&1\\-1&0\end{pmatrix},
+           \qquad U^{-1}=\begin{pmatrix}0&-1\\1&1\end{pmatrix}.
+\]
+The conditions on a displacement $(u,v)$ are $v\le0$ and $u+v\ge0$. The tuple is $(-v,u+v)$. For the displacement $(3,-2)$ the tuple is $(2,1)$ and the label is unique. The displacement $(2,-2)$ has tuple $(2,0)$ and the diagonal is shared with a neighbor. Reducing the first tuple's second coordinate by one has changed the multiplicity as well as the mass.
+
+Knowing $k_2$ fixes the third layer through $t_3=1-k_2$, even if many digits of $k_1$ are unknown. We can thus test an interval of diagonal moves at once.

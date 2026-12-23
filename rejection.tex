@@ -1,0 +1,213 @@
+\ch{Exact rejection}{Exact rejection with overlapping cones}{reject}
+We now pass from the deterministic bounds to a probability experiment. For this chapter suppose that an endpoint routine can enclose $2^KR_j(k)$ to any specified positive dyadic width within its block. The next chapter constructs that routine. We first analyze an ideal experiment in which entire random addresses exist. We then show how the actual experiment makes identical decisions by looking at only a few of their bits.
+
+\topic{The labeled experiment}
+Normalize the envelope on pairs $(j,k)$, keeping separate all copies of a point on a common face. Draw a label with probability $2^dV_j/W$, then independent geometric variables with
+\[
+                     \Pr(t_i=t)=2^{-t-1}
+                   \qquad (t=0,1,\ldots).
+\]
+Independently draw $a_i'$ uniformly from $\{0,\ldots,n_{ji}-1\}$ and form $k_i=n_{ji}t_i+a_i'$. For a specified tuple, Euclidean division uniquely determines the block indices and residues. The probability of this pair is exactly
+\[
+          \frac{2^dV_j}{W}
+          \frac{2^{-K-d}}{V_j}
+                =\frac{2^{-K}}{W}.
+\]
+There is no conditioning on feasibility. A tuple outside the target support still has its indicated proposal probability.
+
+The acceptance threshold is
+\begin{equation}\label{threshold}
+         f_j(k)=\frac{h_j(k)}{m(U_jk)},
+                 \qquad h_j(k)=2^K R_j(k).
+\end{equation}
+By \eqref{product} it lies in $[0,1]$. Accept when the independent continuous uniform $U$ satisfies $U<f_j(k)$.
+
+\begin{prop}\label{trial}
+The probability in a single trial of accepting and returning $y+Bz$ equals $R(z)/W$. The acceptance probability is $\alpha=Z/W\ge1/C$.
+\end{prop}
+\begin{proof}
+For a fixed $z$, the possible labels are exactly those with $z\in C_j$. Within each one $k=U_j^{-1}z$ is unique. The corresponding contribution is
+\[
+             \frac{2^{-K}}W\,\frac{2^K R(z)}{m(z)}
+                       =\frac{R(z)}{Wm(z)}.
+\]
+The factor $2^K$ cancels separately in each term, so this calculation requires no agreement of block indices across labels. There are $m(z)$ such terms. Sum first over those labels and then over $z$ and use the mass bound from \see{scales}.
+\end{proof}
+
+\topic{Three kinds of points}
+In the six sectors of the running example the origin has threshold $1/6$ in each label. Each contribution is $1/(6W)$, so the mass returned at the mode in a single trial is $1/W$.
+
+Take next the nonzero displacement $(b,0)$ with $b>0$. Its two representations have one zero coordinate each. Each of the two labels contributes
+\[
+             \frac{R((b,0))}{2W}.
+\]
+A displacement $(b+c,-b)$ with $b,c>0$ lies inside just the sector spanned by $(1,-1)$ and $(1,0)$. It has tuple $(b,c)$ and contributes the whole $R((b+c,-b))/W$ from that label.
+
+The factor $m$ is needed even in the first block, where $K=0$. The law of the address within each label is uniform there, but the number of representations of different points is unequal.
+
+\lead{An alternative identity}
+Given the unlabeled proposal one could divide $R(z)$ by the sum of all envelopes covering $z$. In our fan, the minimal face containing $z$ is common to all these labels. Its primitive rays are the same, and linear independence fixes their coefficients. All other coefficients vanish. Since each oriented ray has a single width, $K$ agrees across labels. The sum of the covering envelopes is therefore $m(z)2^{-K}$, giving precisely \eqref{threshold}. Within a block the only possible change in this denominator comes from $m(z)$.
+
+\topic{Monotonicity inside a block}
+The inequality $R_j(k)\le\prod_i r_{g_i}(k_i)$ alone does not imply monotonicity of $R_j$. A function below a decreasing function could still oscillate. We need a separate comparison.
+
+\begin{lemma}\label{monotone}
+For every $k\in\N^d$ and every generator index $i$,
+\[
+                         R_j(k+e_i)\le R_j(k).
+\]
+Consequently $h_j$ is coordinatewise nonincreasing on a fixed block.
+\end{lemma}
+\begin{proof}
+If $k+e_i$ is infeasible its relative mass is zero. Otherwise downward closure gives feasibility of both $k$ and $e_i$. In a cell which $g_i$ increases, the starting count at $k$ is at least the starting count at zero. Each forward difference of the negative log mass has therefore increased weakly. In a cell which $g_i$ decreases, the starting count is at most that at zero, so each downward difference also increases weakly.
+
+Equivalently the same-sign increment inequality gives
+\[
+                   R_j(k+e_i)\le R_j(k)R_j(e_i).
+\]
+The second factor is at most one by maximality of $y$. Within a block the factor $2^K$ is constant.
+\end{proof}
+
+Across a block boundary this assertion need not hold for $h_j$. When $t_i$ increases by one the scaling factor doubles. For this reason all block indices are drawn before refining any address.
+
+\topic{The box determined by a prefix}
+Fix $j,t$ and write $b_i=\log_2 n_{ji}$. Use exactly $b_i$ binary digits for residue $i$, retaining leading zeros. At depth $p$ reveal $p_i=\min(b_i,p)$ digits. If the prefix has integer value $c_i$, the possible coordinates satisfy
+\[
+ \begin{aligned}
+       l_i&=n_{ji}t_i+c_i2^{b_i-p_i},\\
+       h_i&=l_i+2^{b_i-p_i}-1 .
+ \end{aligned}
+\]
+The notation $h_i$ for an upper coordinate is local to the box and distinct from the function $h_j(k)$ of \eqref{threshold}. Every integer tuple of the box occurs with equal conditional probability given just the address prefixes.
+
+For a prefix illustration only, let the diagonal width be sixteen and the horizontal width four, and take $t=(0,0)$. At depth two the prefixes $01,00$ give
+\[
+                         [4,7]\times\{0\}.
+\]
+All possible points belong to a shared ray. The multiplicity is exactly two. With prefixes $00,01$ the box is instead $[0,3]\times\{1\}$. Some completions lie on a ray and the others in the sector interior. The multiplicity is unresolved.
+
+\topic{Bounding the threshold on the box}
+Call a box exceptional if some coordinate satisfies $l_i=0<h_i$. In a nonexceptional box each coordinate is either identically zero or everywhere positive. By \see{fan} the multiplicity is then a fixed integer $m_Q$.
+
+For a nonexceptional box obtain certified intervals $[L_l,H_l]$ and $[L_h,H_h]$ for $h_j(l)$ and $h_j(h)$, each of width at most $\delta_p=2^{-p-4}$. Use the range
+\[
+       I_Q=[L_h/m_Q,H_l/m_Q]\cap[0,1].
+\]
+Lemma~\ref{monotone} shows that this interval contains all thresholds. Its width is bounded by
+\begin{equation}\label{ordinary}
+           |I_Q|\le h_j(l)-h_j(h)+2\delta_p.
+\end{equation}
+When the far corner is infeasible its interval is exactly $[0,0]$. If the near corner is infeasible, every completion is infeasible and both intervals vanish. A feasible near corner and an infeasible far corner are also allowed.
+
+For an exceptional box take $I_Q=[0,1]$. This discards all numerical information at this stage but prevents treating a boundary threshold as if it applied in the interior. Exceptionality disappears when the relevant coordinates have been fully read.
+
+\topic{The uniform threshold}
+After reading $p$ digits of $U$, let $J_p$ be the closed interval with these leading digits, of length $2^{-p}$. We use closed intervals at both ends so binary representation conventions cannot cause a false decision. The possible overlap of adjacent intervals has probability zero.
+
+If $\sup J_p<\inf I_Q$ every completion accepts. If $\inf J_p>\sup I_Q$ every completion rejects. Any other outcome requests another digit. For each fixed address, eventually the box is a singleton and the enclosure width tends to zero. The intervals $J_p$ converge to $U$. Unless $U=f_j(k)$, some finite stage decides correctly. Conditional on a discrete address, equality has probability zero. This proves almost sure decision in one trial.
+
+An almost sure decision is insufficient for the cost bound. In principle the test might wait until the entire address is known on most trials. We quantify how often intervals can still overlap at an early depth.
+
+\topic{A one-axis variation estimate}
+Consider a nonincreasing function $g$ into $[0,1]$ on an integer interval partitioned into consecutive pieces $[l_s,h_s]$, $1\le s\le M$. Then
+\[
+ \begin{aligned}
+ \sum_s(g(l_s)-g(h_s))
+ &=g(l_1)-g(h_M)\\
+ &\quad-\sum_{s<M}(g(h_s)-g(l_{s+1}))\\
+ &\le1.
+ \end{aligned}
+\]
+The subtracted terms are nonnegative jumps between successive pieces. For a uniform address and pieces of equal size, the expected within-piece oscillation is therefore at most $1/M$. With singleton pieces the oscillation is identically zero.
+
+A sharp jump near the boundary presents no special difficulty. For example if $g$ is one through a last feasible address and zero thereafter, there is at most one piece with a nonzero oscillation. The estimate requires no derivative bound.
+
+\topic{Variation on a product grid}
+\begin{lemma}\label{osc}
+Under a uniform complete address conditional on $j,t$, the random box at depth $p$ satisfies
+\[
+              \E[h_j(l)-h_j(h)\mid j,t]\le d\,2^{-p}.
+\]
+\end{lemma}
+\begin{proof}
+For $i=0,\ldots,d$ let $v^{(i)}$ use upper endpoints on the first $i$ axes and lower endpoints on all remaining axes. Then
+\[
+ h_j(l)-h_j(h)=\sum_{i=1}^d
+       \bigl(h_j(v^{(i-1)})-h_j(v^{(i)})\bigr).
+\]
+For term $i$ fix all prefixes except the one on axis $i$. The other coordinates of the two arguments agree and are now fixed. On axis $i$ the term is a within-piece decrease of a single monotone function. When $p<b_i$ there are exactly $2^p$ equiprobable pieces, giving conditional mean at most $2^{-p}$. When $p\ge b_i$ the term vanishes. Remove the conditioning and sum over axes.
+\end{proof}
+
+\topic{Exceptional boxes}
+For $l_i=0<h_i$ we must have $t_i=0$, $p<b_i$ and the first $p$ digits all zero. Given $j,t$ the probability is at most $2^{-p}$ for each $i$, so
+\[
+            \Pr(Q\text{ exceptional}\mid j,t)\le d2^{-p}.
+\]
+An atom at coordinate zero can be quite probable. In particular a width-one address in block zero is always zero. It is never exceptional because $l_i=h_i=0$. The estimate concerns uncertainty about membership, not probability mass on the face itself.
+
+Combining this estimate with Lemma~\ref{osc} and \eqref{ordinary} proves
+\[
+                 \E[|I_Q|\mid j,t]\le2d\,2^{-p}+2\delta_p .
+\]
+
+\topic{A uniform decision tail}
+Let $D$ be the number of rounds required. Imagine all addresses and the threshold drawn in advance. Define the prefix box even on paths where the algorithm would have stopped earlier. If $D>p$, the interval for $U$ at stage $p$ meets $I_Q$. In particular the full $U$ must lie in the enlargement of $I_Q$ by $2^{-p}$ on each side. It is independent of the full address, so
+\[
+ \begin{aligned}
+  \Pr(D>p\mid j,t)
+    &\le\E[|I_Q|\mid j,t]+2^{1-p}\\
+    &\le(2d+3)2^{-p}.
+ \end{aligned}
+\]
+We denote $2d+3$ by $C_D$. The argument also covers a box whose enclosing intervals at successive stages are not nested. Survival implies ambiguity at the particular stage used in the estimate.
+
+The averaging here precedes any conditioning on survival. Given survival, the boxes with a large drop in mass could be disproportionately likely. Replacing their conditional distribution by the uniform grid would invalidate the proof. In \see{cost} we use the bound for the probability of reaching each round, which avoids that conditioning altogether.
+
+\topic{An entire comparison by hand}\label{sec:transcript}
+Choose the sector with directions $(1,-1),(1,0)$ for the numerical table. Its widths are $1024$ and $64$. Suppose the two geometric variables are zero. We will follow a possible transcript whose second residue equals one and whose first residue starts with the nine bits
+\[
+                         000000001 .
+\]
+The first residue has ten digits and the second has six. For the threshold take the first nine digits $001000000$, giving the closed interval $[64/512,65/512]$ at the ninth stage.
+
+The second residue starts with five zeros and ends in one. For each of the first five rounds its possible values include zero and a positive value. The first residue also includes zero. At round six the second residue has been fixed to one. The unresolved first coordinate still straddles the boundary. At rounds seven and eight the first coordinate remains in an interval beginning at zero. With the rule of \see{algorithm}, every one of these eight rounds returns the safe range $[0,1]$.
+
+\tab{\begin{tabular}{@{}rrrl@{}}
+\toprule Depth & Diagonal & Horizontal & Pattern\\\midrule
+1 &$[0,511]$&$[0,31]$&uncertain\\
+5 &$[0,31]$&$[0,1]$&uncertain\\
+6 &$[0,15]$&$\{1\}$&uncertain\\
+7 &$[0,7]$&$\{1\}$&uncertain\\
+8 &$[0,3]$&$\{1\}$&uncertain\\
+9 &$[2,3]$&$\{1\}$&interior\\\bottomrule
+\end{tabular}}{Selected stages of the same trial. The last diagonal bit is still free when the membership becomes certain.}
+
+At depth nine both coordinates are positive. The two corners have layer displacements
+\[
+                 (3,-2,-1),\qquad(4,-3,-1).
+\]
+Use the relative layer mass $F_h$ from \see{scales}. The smaller possible acceptance threshold, at the far corner, is
+\[
+                       \tfrac14 F_{255}(4) F_{255}(3).
+\]
+Here $m=1$ and $2^K=1$. Each individual ratio in the product before squaring is at least $252/259=36/37$. The product has fourteen factors when expanded. Bernoulli's inequality gives
+\[
+  \tfrac14(36/37)^{14}\ge
+             \tfrac14(1-14/37)=23/148 .
+\]
+The certified lower endpoint can fall below the true far value by at most $2^{-13}$. Since
+\[
+                  23/148-2^{-13}>65/512,
+\]
+the entire box accepts. The remaining diagonal digit decides between the two points with equal conditional probabilities.
+
+\topic{What a rejection can save}
+Keep the same label and block but suppose the first two horizontal bits are $01$ and the first two diagonal bits are $01$. The box is now
+\[
+                  [256,511]\times[16,31].
+\]
+Its zero pattern is fixed. Even its near corner would remove sixteen units from the upper left cell of layer three, whose starting count is one. Both corner enclosures are exactly zero. If the threshold bits are $10$, the threshold lies in $[1/2,3/4]$ and rejection is certain.
+
+Only four address digits were read. Eight further diagonal digits and four horizontal digits can be discarded. With larger balanced layers the number of unused diagonal digits can grow without limit on precisely this kind of event. The number of comparison rounds in this example remains two.
+
+A far corner outside the support alone would not suffice for this rejection. In the first example the far endpoint of an early box could have been infeasible even though the eventual proposal was accepted. The algorithm protects that possibility by requiring a bound on the largest acceptance value in the box.

@@ -1,0 +1,389 @@
+\ch{Conditional sampling}{Conditional sampling at the boundary}{intro}
+A table with both row sums and both column sums equal to two has three possible upper left entries. Uniform sampling gives each probability $1/3$. If the four cells were independent Poisson variables with a common mean before conditioning, the probabilities would be
+\[
+                 (1/6,\ 4/6,\ 1/6).
+\]
+Indeed, the central table has four ones. Each extreme table has two twos, which contribute a factor $1/(2!2!)$. Even on three points the choice of law matters.
+
+We ask for a single draw of the entire table. If its entries have a million digits, we should expect to pay for writing them. Should we also have to pay once for every individual represented by a count? And when most of the digits are predictable, how many independent random bits must we supply?
+
+\topic{A moving boundary}
+Draw $h$ objects without replacement from $h^2$ objects, of which $h$ are marked. For $h\ge2$ the number $X$ of marks drawn has support $\{0,\ldots,h\}$ and mean one. Its probabilities satisfy
+\[
+ \frac{\Pr(X=x+1)}{\Pr(X=x)}
+ =\frac{(h-x)^2}{(x+1)(h^2-2h+x+1)}.
+\]
+Thus a list of probabilities grows with $h$, even though the expectation stays fixed. The distribution on $\N$ with probabilities $2^{-x-1}$ gives a useful reference code. The expected length of the unary code for $X$ is $\E(X+1)=2$, so its entropy is at most two bits. A uniform address in the support could cost arbitrarily more.
+
+The associated table has entries
+\[
+ \begin{pmatrix}
+ X&h-X\\ h-X&h^2-2h+X
+ \end{pmatrix}.
+\]
+Dividing its fitted counts by $h^2$ sends three proportions to zero. All four fitted counts are positive for each $h>1$. Deleting cells forced to vanish therefore does nothing to stabilize the proportions.
+
+\topic{A strip in two dimensions}
+Now consider three layers. In layer $i$ take both first margins equal to $2a_i$ and the total equal to $4a_i$. Write $t_i$ for its upper left cell. Fix the remaining two-dimensional margin by imposing
+\[
+        t_1+t_2+t_3=a_1+a_2+a_3 .
+\]
+The other three aggregate entries then follow by subtraction. With unit weights the central point $t_i=a_i$ is a mode. Write
+\[
+        (t_1,t_2,t_3)=(a_1+u,a_2+v,a_3-u-v).
+\]
+For $a_1=a_2=h$ and $a_3=b_*$, the exact region is
+\[
+       |u|,|v|\le h,\qquad |u+v|\le b_* .
+\]
+The long direction $(1,-1)$ leaves the third layer unchanged. Either coordinate axis alone consumes capacity in that layer. An axis-aligned rectangle enclosing the strip can consequently have a very low fraction of feasible points.
+
+\fig{\begin{tikzpicture}[scale=.305]
+\foreach \a/\offset in {4/0,1/10,0/20}{
+\begin{scope}[xshift=\offset cm]
+\draw[gray!55] (-4,0)--(4,0) (0,-4)--(0,4);
+\draw[sea,fill=sea!12,thick] (-4,4)--(-4,4-\a)--(4-\a,-4)--(4,-4)--(4,-4+\a)--(-4+\a,4)--cycle;
+\foreach \x in {-4,...,4}{\foreach \y in {-4,...,4}{
+\pgfmathtruncatemacro{\ok}{abs(\x+\y)<=\a}
+\ifnum\ok=1\fill[navy] (\x,\y) circle (.095);\fi}}
+\fill[rust] (0,0) circle (.23);
+\node at (0,-5.5) {$b_*=\a$};
+\end{scope}}
+\end{tikzpicture}}{The same lattice at $h=4$. The mode is marked in red. The horizontal reach from the mode contracts from four to zero while the diagonal reach stays four.}
+
+There is a second scale even in the long direction. The mass need not fill the feasible interval uniformly. In a balanced layer, moving $k$ places from the center multiplies its weight by
+\[
+         \prod_{\ell=1}^k
+         \left(\frac{h-\ell+1}{h+\ell}\right)^2 .
+\]
+For $1\le k\le h/2$ the negative logarithm is comparable to $k^2/h$. This follows by bounding each log ratio by constants times $(2\ell-1)/h$ and summing the odd integers. The substantial part of a long diagonal has length of order $\sqrt h$.
+
+\topic{Two resources}
+We encode integers in binary, including a sign for signed data. The input length $L$ counts the whole right-hand side. The output uses ordinary integer coordinates. The machine draws individual independent fair bits and pays for all arithmetic. The notation $\soft(L)$ allows a fixed power of $\log(2+L)$.
+
+Random bits used to resolve a comparison count even when the proposed point is discarded. This matters in the balanced example. A proposal carrying an address of length about $\frac12\log_2 h$ may be rejected with constant probability. Paying for that address afresh on every attempt can multiply the leading entropy cost.
+
+The construction below puts two decisions in a particular order. First it tries to certify acceptance or rejection for a whole box of points. A decision may require the entire address. Any unread suffix is drawn on acceptance and discarded on rejection. The probability of needing a finer box will be controlled on average, including boxes adjacent to a face.
+
+\ch{Earlier algorithms}{What earlier algorithms guarantee}{prior}
+Several computational tasks arise from the same conditional distribution. It helps to specify which object an algorithm returns and which operations it charges for.
+
+\topic{Conditional laws and moves}
+For independent Poisson counts of means $w_i$, conditioning on $Ax=b$ cancels the exponential factors. The remaining normalizer is an $A$-hypergeometric sum \cite{TKT}. Evaluating its derivatives yields moments. An exact sample can have a short description even when writing the normalizer as a reduced fraction is expensive.
+
+A Markov basis connects the points of every nonnegative fiber by moves \cite{DS,survey}. Combined with a suitable transition rule it gives a chain with the required stationary law. Connectivity alone gives no stopping rule for an independent exact draw. Here a finite set of moves will play a different role. We use it to certify an optimum, then generate fresh proposals from that optimum.
+
+\topic{Deletion of individuals}
+Use the notation of \see{main} and assume $N>0$ and $P(b)>0$. Let $A_i$ denote column $i$, and write $P(b)=\sum_{Ax=b}q(x)$ with the summation over nonnegative integers. Deleting a uniformly chosen individual gives type $i$ with probability
+\[
+        \frac{w_i P(b-A_i)}{N P(b)} .
+\]
+To see this, multiply the summand by $x_i/N$ and set $x'=x-e_i$. The remaining weight is $w_iq(x')/N$. Conditional on the deleted type, the residual table therefore has exactly the smaller conditional law.
+
+This identity explains the direct approach of Mano and Takayama \cite{MT}. Their Algorithm 2.8 and Proposition 2.9 use a rational arithmetic model with initialization separated out. The path takes $N$ deletions. Sequential likelihood methods \cite{M25} also motivate asking when fitted counts give the exact transition probabilities. Equality of a fitted count and a conditional expectation requires justification.
+
+When $N$ is binary, a path of length $N$ can be exponentially longer than a count vector. Moreover, forgetting the order loses randomness. Conditional on a final table $x$, the deletion sequences are equiprobable and number
+\[
+                  N!/\prod_i x_i! .
+\]
+The entropy of the path exceeds the entropy of the table by the expectation of the logarithm to base two of this number.
+
+\topic{One-dimensional generators}
+In the independence model one can expose successive cells by hypergeometric draws, as in the setting of Patefield's AS 159 \cite{Patefield}. H2PE \cite{KS} is an important specialized generator. A central region and rapidly decreasing tails can avoid a long traversal of the support. The choice of floating-point tests in a software implementation is a separate issue from the underlying rejection identity.
+
+Devroye \cite{Dev} gives a rejection method for discrete log-concave distributions. Chewi and coauthors \cite{Chewi} study the number of queries needed to build envelopes under shape restrictions. A query to our factorial mass may involve counts of order $2^L$. We therefore give the cost of obtaining both the mode and the comparison at every requested precision.
+
+A tempting multivariate extension samples one coordinate at a time. For the three-layer example the first marginal contains a convolution
+\[
+ Q_1(t)\sum_s Q_2(s)Q_3(T-t-s),
+\]
+where $Q_i$ is the layer mass. A cheap formula for a single ratio of $Q_i$ need not evaluate this sum. Our proposals move all coordinates jointly.
+
+\topic{Approximation and exactification}
+The broader framework described by Sandhu \cite{Sandhu} concerns Poisson inference with fixed Presburger constraints and linear controls. This contextual comparison follows the account in \cite{previous}. We have not independently verified the original statement. Consider a finite support and suppose one can certify log probabilities of additional prefix events in time polynomial in the input and requested precision. Suppose also that zero-probability prefix events can be recognized in polynomial time. Then there is a direct route to exact sampling.
+
+Indeed, encode the count vector by a bounded binary string of length $O(L)$. If a child has zero mass, take the other branch deterministically. Otherwise subtract the log probability of the parent from that of its left child. Project the approximate difference onto the nonpositive half-line. Exponentiating on the negative half-line turns an absolute log error into at most the same probability error. Compare an independent uniform threshold with successively tighter intervals. At precision $p$ the chance of ambiguity is $O(2^{-p})$, so a polynomial precision cost has finite polynomial expectation.
+
+For a fixed number of coordinates, prefix restrictions in this encoding are integer intervals on successive counts. A probability algorithm must cover these additional restrictions for the reduction to apply. The reduction makes many calls and draws fresh thresholds. It supplies neither the time estimate nor the additive bit estimate proved below.
+
+\topic{Generating from bits}
+Knuth and Yao \cite{KY} relate decision trees to entropy. Han and Hoshi \cite{HH} study interval conversion. Devroye and Gravel \cite{DG} analyze the bit cost of rejection using bounds on regions. The common issue is what information is necessary before a decision can be certified. We read both streams only as far as the decision requires, then complete any unfinished address on acceptance.
+
+\tab{\begin{tabular}{@{}p{.33\linewidth}p{.59\linewidth}@{}}
+\toprule Method & Object and cost to inspect\\\midrule
+Markov moves & A path on a fiber. Mixing depends on the transition rule.\\
+Deletion & A sequence of types. Count the steps and the cost of each transition.\\
+Shape oracle & An envelope. Charge for implementing each oracle call.\\
+Log probabilities & Certified event values. Exact conversion needs additional decisions.\\
+Bit trees & Samples from a described law. Tree construction may be expensive.\\
+This work & One count vector. Charge for setup, certified tests and output.\\\bottomrule
+\end{tabular}}{Comparisons by computational task. No lower bound on other possible implementations is intended.}
+
+\topic{A common cost convention}
+Consider a fixed family of balanced tables with $N$ observations. Three possible descriptions of the output have very different lengths. An ordered list of observations already has $N$ positions. A count vector needs only $O(\log N)$ bits. A lookup table storing a probability at every feasible count can nevertheless be much larger than either a single count or the binary input.
+
+For a balanced two-by-two table of total $4h$, there are $2h+1$ admissible upper left counts. Even if the probabilities were each stored as a single machine word, a complete list would have length linear in $h$. The binary input length is of order $\log h$. Precomputing the list once and using a constant-time lookup would measure a different cost from the one considered here.
+
+A similar distinction applies to exact randomness. Drawing a uniformly random ordering of all observations and reporting its table can be correct under an appropriate permutation model. Many orderings produce the same table. The bits spent distinguishing those orderings are absent from the entropy of the count vector. Thus changing only the representation returned to the user can change which resource bounds are meaningful.
+
+For these reasons we charge from the first inspection of the margins through the writing of a single compressed output. Fixed arrays such as the directions of the fan can be shared across every right-hand side. An array indexed by the support of a particular table cannot be shared in this way.
+
+\topic{Optimization and arithmetic}
+Proximity bounds for separable convex optimization \cite{HS} and Graver augmentation \cite{HOW} motivate the search for a small list of candidates. Here the smooth objective has a derivative involving $\log x$, whereas the integer objective has a difference involving $\log(x+1)$. We compare them directly.
+
+The numerical dependencies are more limited than a general multivariate root solver. We use exact fixed-format elimination followed by certified univariate isolation \cite{SM}. For long factorial ratios we give a rational series construction. It avoids needing large-argument log-gamma evaluations. Fast integer multiplication \cite{HV} is charged at the lengths actually encountered.
+
+\ch{Main results}{Main results and scope}{main}
+Fix $A\in\Z^{s\times m}$ with a row of ones. Fix $w\in\Q_{>0}^m$. Let $N$ be the entry of $b\in\Z^s$ on the total row. Define
+\[
+ \F_b=\{x\in\N^m:Ax=b\},\quad
+ q(x)=\prod_{i=1}^m\frac{w_i^{x_i}}{x_i!}.
+\]
+If the fiber is nonempty, let $\pi_b$ be the normalization of $q$ on it and put
+\[
+ H=\sum_{x\in\F_b}\pi_b(x)\log_2(1/\pi_b(x)).
+\]
+Natural logarithms are written $\log$. The empty outcome is a distinct symbol. No entropy convention for an empty probability space is required.
+
+\result{A}{One exact draw}
+There is an algorithm returning the empty symbol precisely on empty fibers and otherwise returning a point with distribution $\pi_b$. Its expected bit cost, including input-dependent preparation and output, is $\soft_{A,w}(L)$. Its expected number of proposals is $O_{A,w}(1)$.
+
+\result{B}{Fair bits in the same execution}
+For every nonempty fiber the number $\mathcal B$ of independent fair bits consumed by the algorithm of Theorem A satisfies
+\[
+             H\le\E\mathcal B\le H+O_{A,w}(1).
+\]
+The constants in both statements are uniform in $b$.
+The proof starts in \see{prox} and concludes in \see{cost}. The key distinction is between the random cost of deciding a proposal and the cost of writing down a successful address.
+
+\topic{The geometric input}
+For a nonempty real feasible set let $I$ be the union of the supports of its points. Restrict the columns to $I$ and write $r=\dim\ker A_I$. On this face let $a$ minimize
+\[
+       \Phi(x)=\sum_{i\in I}
+       \bigl[x_i\log(x_i/w_i)-x_i\bigr],
+\]
+with zero contribution at zero. We extend $a$ by zeros. A circuit is a nonzero kernel vector of minimal support, scaled to relatively prime integer entries. For $r>0$ let $C_I$ be the largest infinity norm of such a circuit.
+
+\result{C}{Every mode}
+For arbitrary positive real weights, every integer maximizer $y$ of $q$ satisfies
+\[
+                   \|y-a\|_\infty<rC_I
+                   \qquad(r>0).
+\]
+For $r=0$ any feasible integer point equals $a$.
+See \see{prox} for the strict inequality and an example approaching it.
+
+\lead{Algorithmic consequence}
+For fixed positive rational weights the entire list of integer modes, including the empty list, is computable deterministically in $\soft_{A,w}(L)$ bit operations. The proof in \see{modes} tolerates spurious algebraic candidates. It avoids a numerical decision about which branch contains the positive solution.
+
+\topic{Control of rejection}
+A user may wish to spend more on preparation to reduce subsequent rejection. The following statement specifies the extra conditions needed for that trade.
+
+\result{D}{Certified refinement}
+On a nonempty fiber with $d>0$ free dimensions, use the labeled proposal of \see{algorithm}, the explicit bound $W/Z\le C$ of \see{scales} and Proposition~\ref{cert}. For each fixed $0<\varepsilon<1$ a modified proposal has acceptance probability at least $1-\varepsilon$. Theorems A and B persist with constants also depending on $\varepsilon$ and $C$. Empty fibers and zero-dimensional faces retain the deterministic treatment of \see{cost}. See \see{refine}.
+
+The tolerance concerns wasted trials. The output probabilities are exact at every fixed setting. We prove A and B before introducing the modified proposal.
+
+\topic{Quantifiers}
+There is no lower bound on a positive cell proportion. The dimension may be chosen arbitrarily when the model is specified. Once chosen, the matrix, its coefficients and the activities stay fixed. Even the number of cones can be large. The result gives no polynomial dependence on the encoding of a variable matrix.
+
+The proof allows finite data specific to $A$. Constructing them once in a single invocation adds a model-dependent constant. In contrast, constructing a list whose length depends on $N$ cannot be charged this way. The tables of computed examples in \see{checks} use enumeration for independent verification.
+
+The interior problem admits other strategies. On a fixed rational ray a rational fitted center can remove a substantial preparation cost \cite{previous}. We make no linear-time claim for that case here. The gain in this paper is that the same bound covers all right-hand sides.
+
+\topic{Formal verification in Lean 4}
+The Lean proofs of Theorems A and B use a single statement, \texttt{Exact.theoremAB}. For each fixed model and choice of positive rational weights, it gives one sampler and one set of bounds valid for every right-hand side. Thus the expected running time and the expected number of fair bits refer to the same execution.
+
+The proximity bound for every mode (Theorem C) appears as \texttt{Proximity.theoremC}. The separate result \texttt{Modes.allModes\_bitMachine} gives an algorithm that lists all modes without repetition. For Theorem D, \texttt{Refined.theoremD} allows the sampler and its bounds to depend on the tolerance $\varepsilon$, while retaining the exact output law.
+
+These declarations belong to the \texttt{EntropyFiber} namespace. The \href{https://github.com/satoof2/entropy-efficient-integer-fibers}{GitHub repository for this paper} contains the proofs under \texttt{lean/EntropyFiber}. There, \texttt{Contracts.lean} states the sampling guarantees and \texttt{Audit.lean} checks the theorem signatures. To build the proofs and check their axiom dependencies, run the following command from the \texttt{lean} directory.
+\begin{verbatim}
+bash scripts/check.sh
+\end{verbatim}
+
+\ch{Intervals and cones}{From an interval to a fan of cones}{picture}
+A fitted point, an expectation and a mode answer three questions. Where does the continuous objective attain its minimum? What is the average count after conditioning? Which table has largest probability? Even in two cells these answers can differ.
+
+Take the total to be two and weights $(1,2)$. The count of the first type has probabilities $(4,4,1)/9$. Its mean and fitted value are $2/3$, while both zero and one are modes. For a difference between the first two notions, take a two-by-two table with every margin one and odds ratio four. Its upper left cell has mean $4/5$. The fitted value solves $t^2=4(1-t)^2$ and is $2/3$.
+
+\topic{Moving away from a mode}
+Choose a mode and consider relative masses $r(k)$ on one side with $r(0)=1$. The successive ratios decrease. If $r(n)\le1/2$, the block from $tn$ through $(t+1)n-1$ has envelope height $2^{-t}$. Its total envelope mass is $n2^{-t}$. Normalizing the blocks gives a geometric draw followed by a uniform address.
+
+For $n=16$, a first bit of zero restricts the address to $0,\ldots,7$. A second bit of one restricts it to $4,\ldots,7$. If even the far endpoint passes the threshold, every remaining address is acceptable. The final two bits then distinguish four equally likely completions. If even the near endpoint fails, those bits never have to be drawn.
+
+\topic{Changing coordinates}
+Return to $(u,v)$ in the strip. Moving first by $(k,0)$ and then by $(0,-k)$ cancels the movement of the third layer. Either intermediate step may be impossible although the final point is feasible. Multiplying separate penalties for the two moves can drastically underestimate the target mass.
+
+Instead choose consecutive rays from the circular list
+\[
+ (1,0),\ (0,1),\ (-1,1),\
+ (-1,0),\ (0,-1),\ (1,-1).
+\]
+In each resulting sector the two generators move each cell in compatible directions. For example
+\[
+       (u,v)=k_1(1,-1)+k_2(1,0)
+\]
+changes the layer coordinates by $(k_1+k_2,-k_1,-k_2)$. A narrow third layer constrains only $k_2$. The product of the two individual upper bounds is now safe.
+
+\topic{Sharing the origin}
+All six sectors contain the origin. A nonzero point on a ray belongs to two sectors. Dropping one copy by making a sector open would change the simple product law of its addresses. We keep the labels until the end and split the desired mass equally over all labels of a point.
+
+The one-dimensional version makes the effect visible. With two cells, total two and equal weights, relative masses about $(1,1)$ are
+\[
+                  1/2,\quad 1,\quad 1/2.
+\]
+Adding the contributions of both closed rays without a correction gives $1/2,2,1/2$. The probability of the central point would rise from $1/2$ to $2/3$. Dividing each of its two contributions by two repairs the law.
+
+\ch{The sampler}{The sampler in one pass}{algorithm}
+After removing forced zeros, let $d$ denote the remaining kernel dimension and $B$ an integer basis matrix of its full lattice. Let $y$ be any certified mode. Use the coordinates
+\[
+ R(z)=q(y+Bz)/q(y),\qquad Z=\sum_{z\in\Z^d} R(z),
+\]
+with $R=0$ outside the feasible set. A label $j$ specifies a closed cone with unimodular generator matrix $U_j$. Its points have coordinates $z=U_j k$ for $k\in\N^d$. Let $m(z)$ count labels containing $z$.
+
+For each generator take the power-of-two width $n_{ji}$ from \see{scales}. Define
+\[
+ V_j=\prod_i n_{ji},\quad W_j=2^dV_j,\quad W=\sum_j W_j.
+\]
+Writing $k_i=n_{ji}t_i+a_i'$ with $0\le a_i'<n_{ji}$, set
+\[
+       K=\sum_i t_i,\qquad E_j(k)=2^{-K}.
+\]
+Here primes distinguish address digits from fitted counts. The procedure never uses the value of $Z$.
+
+\topic{Preparation}
+\begin{enumerate}
+\item Check consistent totals, affine equations and real feasibility. Restore removed zeros whenever returning a point. Resolve total zero and a zero-dimensional real face directly.
+\item Form the square system of \see{modes}, invert its Jacobian determinant by an extra equation and eliminate after substituting $b$. Enclose all real coordinate roots to width one.
+\item Expand their Cartesian products by the radius of Theorem C. Enumerate integer points in these boxes, filter by feasibility and certify modes by Graver moves. Return empty if the list is empty.
+\item Choose the first mode in lexicographic order. Retrieve the fan of \see{fan}, compute all widths and form the cumulative sums of $W_j$.
+\end{enumerate}
+
+\topic{One trial}
+\begin{enumerate}
+\item Draw $j$ with probabilities $W_j/W$ by the interval procedure of Appendix~\ref{aux}. Independently count ones before the first zero on each of $d$ fresh streams to obtain $t_i$.
+\item Start empty binary prefixes for the residues $a_i'$ and for an independent uniform $U$ in $[0,1]$.
+\item For $p=1,2,\ldots$, read one bit of each unfinished residue, most significant first, and one more bit of $U$. Let $Q=[l,h]$ be the integer box of possible $k$.
+\item If any coordinate can be both zero and positive, use $[0,1]$ for the range of the acceptance threshold. Otherwise determine $m$ from the zero pattern (Section~\ref{sec:labels}). By Lemma~\ref{monotone} it suffices to enclose
+\[
+       2^K R(U_j h),\qquad 2^K R(U_j l)
+\]
+to width $2^{-p-4}$ each. Use the lower endpoint for $h$ and the upper endpoint for $l$, divided by $m$. Intersect with $[0,1]$.
+\item If the upper endpoint for $U$ is strictly below the range, complete the remaining residues uniformly and return $y+BU_j k$. If the lower endpoint is strictly above the range, discard this trial and restart at step 1. Otherwise continue at step 3.
+\end{enumerate}
+The same uniform variate $U$ is retained throughout a trial. Each new bit refines a previous decision problem. Redrawing $U$ on an ambiguous box would impose a different experiment.
+
+\topic{What must be proved}
+A specified label and point have proposal probability $E_j(k)/W$. The intended conditional acceptance probability is
+\[
+              f_j(k)=\frac{R(U_jk)}{m(U_jk) E_j(k)}.
+\]
+Their product sums to $R(z)/W$ over all labels. This computation leaves three substantive questions. Why is $W/Z$ bounded? How can the two endpoints be certified without an enormous factorial? How much information about unsuccessful addresses has been revealed? Chapter~\ref{scales} answers the first question and \see{arith} the second. Chapters~\ref{reject} and~\ref{cost} together answer the third.
+
+\ch{Applications}{Applications in algebraic statistics}{apps}
+The output representation is especially useful when a data set consists of many observations of a fixed collection of types. A count vector can determine the statistic of interest without identifying any individual observation.
+
+\topic{Two groups}
+Suppose two groups have sizes $c$ and $N-c$ and the total number of successes is $r$. With a fixed ratio $\omega$ of success odds, the first success count has mass proportional to
+\[
+        \binom ct\binom{N-c}{r-t}\omega^t.
+\]
+Equal odds give the central hypergeometric law. General fixed rational odds give Fisher's noncentral law. Conditioning on $r$ removes a common intercept in logistic regression. If the slope is to be varied as part of the input, our constants need not be uniform in the resulting odds.
+
+A single count determines the four cells. The entropy paid for the whole table is therefore exactly the entropy paid for that count. This observation also applies to the reduced coordinates used below.
+
+\topic{Three distinct odds}
+In a two-by-three table let column totals be $c_i$ and let $t_i$ count successes in column $i$. With $\sum t_i=r$ and odds $(1,2,5)$ the unnormalized mass is
+\[
+ 2^{t_2}5^{t_3}\prod_{i=1}^3 \binom{c_i}{t_i}.
+\]
+If the last two odds agreed we could merge the columns for the first draw. Here the contribution of their sum $s$ is the coefficient of $z^s$ in
+\[
+             (1+2z)^{c_2}(1+5z)^{c_3}.
+\]
+A common tilt rescales both arguments and leaves their ratio unchanged. A joint proposal avoids computing the coefficient.
+
+For instance, if the column sizes are $(h,h,1)$, the support in the $(t_1,t_2)$ plane consists of at most two consecutive diagonals. Both may be long. A transfer from column one to column two keeps the third column fixed. The small column controls the transverse scale without forcing every proposal to be short.
+
+\topic{Layered association}
+In a stratified two-by-two study one might condition on both margins within each layer and also on the aggregate two-by-two table. The remaining statistic could measure heterogeneity of association. Writing $\omega_i$ for the cross-product ratio of the four activities, the law has factors
+\[
+     \omega_i^{t_i}\binom{c_i}{t_i}
+                \binom{n_i-c_i}{r_i-t_i}
+\]
+subject to $\sum t_i=T$. A common multiplier on all odds cancels exactly. Thus the null model of common association requires no estimate of that multiplier.
+
+One direct method draws all but one layer independently under a common tilt, fills in the missing count and accepts according to its relative mass. Its acceptance probability can depend strongly on the tilt. The joint construction uses the original constrained mode and directions. For fixed layer count the theorem covers highly unequal layer totals.
+
+\topic{Other fixed models}
+Structural zeros delete columns before the model is fixed. A hierarchical model specifies collections of margins by incidence rows. In ranking data each complete ranking can be a type and each reported pairwise comparison a row. The number of types in the last example is factorial in the number of items, which explains the need to fix that number before applying a dimension-dependent bound.
+
+\tab{\begin{tabular}{@{}p{.36\linewidth}p{.56\linewidth}@{}}
+\toprule Conditioning & Sufficient output\\\midrule
+Two groups & First success count\\
+Three groups & First two success counts\\
+$K$ strata & $K-1$ upper left entries\\
+Hierarchical margins & Allowed cell counts\\
+Pairwise ranking totals & Multiplicities of rankings\\\bottomrule
+\end{tabular}}{Theorems A and B apply when the displayed representation determines the original counts. The last two rows retain all allowed types.}
+
+\topic{Conditional tests}
+Let $S$ increase with disagreement with the null model. Given the conditioning statistic, append independent simulated values to the observed value. Exchangeability under the null yields a rank test. With ties one may count all equal simulated values against rejection. The resulting finite test is conservative. Its computation does not return the exact rational sum of the probabilities of all more extreme tables. Chapter~\ref{models} proves the rank bound and gives the matrices behind the examples.
+
+\ch{Numerical checks}{Numerical checks and practical costs}{checks}
+We report three different experiments. Only the first includes timing. The other two use sums over the entire finite support to determine acceptance probabilities. Appendix~\ref{repro} specifies the inputs and accompanying programs.
+
+\topic{A hypergeometric prototype}
+For $(N,r,c)=(4096,2048,2048)$ a one-dimensional program subdivided each side of the mode into rectangles. The subdivision parameter $s$ in this experiment counts refinement bits. The program retained geometric tails. It evaluated endpoint ratios by finite products whose lengths grow with the displacement.
+
+\tab{\begin{tabular}{@{}rrrrr@{}}
+\toprule $s$& Setup (ms)& Draw (ms)& Accepted & Bits\\\midrule
+0&0.049&220.451&1.80\%&490.01\\
+3&16.874&2.941&15.79\%&57.78\\
+6&143.854&0.165&72.29\%&14.13\\
+9&1162.061&0.089&97.72\%&10.30\\\bottomrule
+\end{tabular}}{Recorded wall times and requested bits per output over 300 outputs per setting. The draw column excludes preparation and includes retries. Acceptance is empirical.}
+
+For one output the observed cost at depth six was much lower than at depth nine. If one reuses the setup, the latter saves about $0.076$ ms per output. The difference in setup times is about $1018$ ms. Dividing these quantities suggests a crossover near thirteen thousand draws on this run. This arithmetic illustrates sensitivity to the use case, with no estimate of timing uncertainty.
+
+For $(4096,64,64)$ the observed acceptance at depths six and nine was the same, $67.87\%$. A minimum rectangle width of two prevents further refinement there. The construction of \see{refine} allows singleton intervals.
+
+\topic{Two free coordinates}
+Use the three layers $(n_i,r_i,c_i,\omega_i)$
+\[
+ (20,2,15,1/7),\quad(30,17,4,9/2),
+ \quad(40,21,19,2/3).
+\]
+The cone program searched for half-height widths and used the sum of envelopes at a point as its rejection denominator. The residual method used independent layer laws $p_i(t)\propto Q_i(t)z^t$. If it fills layer $j$, its acceptance is
+\[
+              \frac{\Pr_z(\sum_i X_i=T)}{\max_t p_j(t)}.
+\]
+Indeed the proposed other layers have their product law and the missing probability supplies precisely the final factor.
+
+\tab{\begin{tabular}{@{}rrrrr@{}}
+\toprule $T$&$z$& Points & Cone & Residual\\\midrule
+12&1&15&.074781&.752502\\
+12&1/8&15&.074781&.003255\\
+3&1&9&.062547&.000000214\\
+3&1/100&9&.062547&.271893\\\bottomrule
+\end{tabular}}{Acceptance probabilities from rational sums, rounded for display. The residual program chooses a layer with smallest peak probability.}
+
+The factor $z^T$ cancels on the support. Hence changing $z$ leaves the target unchanged. It also leaves all ratios used in the cone table unchanged. The residual proposal samples before imposing the total, so this invariance does not extend to its efficiency.
+
+\topic{Three free coordinates}
+The four-layer program used twenty closed cones, label correction and the one-step widths with multiplier eight. It verified envelope domination separately on every tested support. Its treatment of faces deliberately retains all twenty labels even on the singleton.
+
+\tab{\begin{tabular}{@{}lrrr@{}}
+\toprule Case& Points&Modes&Acceptance\\\midrule
+small&19&1&.0000216484\\
+ties&6&6&.0000732422\\
+biased&44&1&.0000173945\\
+face2&7&1&.0000167847\\
+face1&5&1&.0000170484\\
+singleton&1&1&.0000122070\\
+wide&6181&1&.0000504739\\\bottomrule
+\end{tabular}}{Full-support checks on 6,263 points. The last column gives the exact kernel's probability rounded to ten decimal places. Modes came from enumeration.}
+
+These small values have a direct explanation. Even when all three preliminary scales equal one, widths eight give $8^3$ addresses per block. Summing all blocks multiplies this by eight, and twenty labels give $81920$ units of proposal mass. With a singleton the relative target mass is one. The result is $1/81920$.
+
+The experiment checks the law of a trial, including its low acceptance. It does not implement the root isolation, the certified arithmetic for long displacements or the stopping rule in their entirety. In particular it gives no empirical estimate of the running time of a fully optimized implementation.

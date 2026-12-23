@@ -1,0 +1,229 @@
+\ch{Stopping and entropy}{Stopping, entropy and total bit cost}{cost}
+We have a rejection identity, a bound on ambiguity at each depth and an algorithm for producing the required enclosures. We now assemble the proof that the execution in \see{algorithm} has the required law and both resource bounds. Costs refer throughout to one execution, beginning with the given binary right-hand side.
+
+\topic{A source of independent bits}
+For analysis, give every trial separate infinite rows of independent fair bits for the label, block indices, address coordinates and threshold. A machine with a single stream can supply the requested bits in order. The next row to be read is determined entirely by information already inspected. Whichever row is requested, its next bit is independent and fair.
+
+Fix a finite transcript of requests and replies consistent with the procedure. The event of seeing this transcript is exactly the cylinder fixing the requested bits. To prove this by induction, observe that the first request is predetermined. Once the first $r$ replies have been fixed, the next request, or the decision to stop, is determined. No unrequested bit is constrained by the induction.
+
+Consequently the unused suffixes are independent fair strings conditional on each finite stopping transcript of positive probability. This property will justify both the completion of a successful proposal and the discard of a failed address.
+
+\topic{Choosing a label}
+Make cumulative sums $s_j=\sum_{h\le j} W_h$ with $s_0=0$. The intervals for label selection are
+\[
+                    [s_{j-1}/W,s_j/W).
+\]
+Reveal the digits of a binary uniform variable. At depth $p$ its interval is $[a/2^p,(a+1)/2^p)$ for a uniform integer $0\le a<2^p$. Decide whenever this interval lies in one label interval. The two containment tests are
+\[
+            2^ps_{j-1}\le aW,\qquad
+                    (a+1)W\le2^ps_j.
+\]
+The exceptional binary representations at endpoints are immaterial. The probability of label $j$ is its interval length $W_j/W$.
+
+At most two grid intervals can touch any one boundary. If $D_J$ denotes the number of bits requested, then
+\[
+                \Pr(D_J>p)\le\min(1,2J2^{-p}).
+\]
+The expected number of bits is bounded by a model constant. The comparisons at depth $p$ use $O(L+p)$-bit integers since the widths have products of $O(L)$ bits and there are fixedly many labels.
+
+One could draw a uniform integer from zero to $W-1$ and compare it to the same cumulative sums. The resulting choice would have the right probabilities but might use order $\log_2 W$ bits even for two labels. Interval selection avoids reading the fine position within a large mass.
+
+\topic{The block indices}
+The probability of $t$ initial ones followed by zero is $2^{-t-1}$. Thus one geometric index costs $t+1$ bits and has mean cost two. Across all axes,
+\[
+              \mathcal B_{\rm block}=K+d,\qquad \E K=d.
+\]
+Incrementing binary counters costs at most a polynomial in $K+1$. The distribution of $K$ follows from counting weak compositions. A particular tuple with sum $k$ has probability $2^{-k-d}$. Inserting $d-1$ separators among $k$ units gives
+\begin{equation}\label{Ktail}
+        \Pr(K=k\mid j)=\binom{k+d-1}{d-1}2^{-k-d}.
+\end{equation}
+Every fixed integer moment of $K$ is therefore bounded independently of the margins. For a fixed number of axes the polynomial number of different tuples cannot overwhelm the geometric factor.
+
+\topic{The bits read during a decision}
+Each round reads one threshold bit and at most $d$ address bits. A finished coordinate reads no further bits. With $D$ as in \see{reject},
+\[
+ \begin{aligned}
+   \E[D\mid j,t]
+     &=\sum_{p\ge0}\Pr(D>p\mid j,t)\\
+     &\le\sum_{p\ge0}\min(1,C_D2^{-p}).
+ \end{aligned}
+\]
+Multiplying the final constant by $d+1$ bounds the mean decision bits. This holds uniformly for every block tuple, including those far out in the tail.
+
+Higher moments can be bounded by the same method. For a positive integer $a$ write
+\[
+                 D^a=\sum_{p=0}^{D-1}((p+1)^a-p^a).
+\]
+The mean is a sum of polynomial increments weighted by the conditional tail probabilities. The sum converges uniformly in $j,t$. We need no independence of $K$ and $D$ to control mixed moments.
+
+\topic{Early acceptance}
+At an accepting transcript, every address consistent with the prefix would pass the comparison for every threshold consistent with its prefix. Conditional on this transcript the unused suffixes remain independent fair strings. Completing the address after the decision thus has exactly the same effect as drawing it in advance.
+
+In the accepting transcript of Section~\ref{sec:transcript}, the box after nine rounds is $\{2,3\}\times\{1\}$. The unread diagonal bit selects $(2,1)$ or $(3,1)$ with conditional probability $1/2$ each. Their unconditional target probabilities need not be equal. Other stopping transcripts contribute different amounts to them. The full-address experiment of Proposition~\ref{trial} already adds all such contributions correctly.
+
+At rejection we use no suffix. Taking the next available fair bit for a new trial also has the correct law by the transcript argument. The machine needs neither an infinite array nor a rule for skipping unused bits.
+
+\topic{Law after retries}
+Each trial has probability $R(z)/W$ of accepting and returning $y+Bz$. Trials use independent randomness with the same deterministic preparation. The probability of first accepting at trial $s$ and returning this point is
+\[
+                     (1-\alpha)^{s-1}R(z)/W .
+\]
+Summing the geometric series gives $R(z)/Z=\pi_b(y+Bz)$. The mean trial count is $1/\alpha\le C$. Within each trial the label and comparison procedures stop almost surely. A countable union of their exceptional null events still has probability zero.
+
+The argument works with any one of several tied modes fixed in preparation. Ties in the mass comparison used to select the mode are settled by exact arithmetic. A tie with the random continuous threshold is a different event and has probability zero.
+
+\topic{Cost of an executed round}
+The event that the algorithm executes round $p$ is $\{D\ge p\}$. For the first round this is certain. For each subsequent round use the previous round's ambiguity bound:
+\[
+        \Pr(D\ge p\mid j,t)
+            \le\min(1,C_D2^{-(p-1)}).
+\]
+Using $\Pr(D>p)$ in its place could omit an expensive last round.
+
+The corner coordinates require shifts and additions of the block bases and prefixes, with $O(L+\log(K+2))$-bit integers. The threshold interval uses $O(p)$ bits. The zero-pattern test and comparisons after division by $m$ cost at most $\soft(L+p+K+1)$. Two calls to Proposition~\ref{cert} dominate this bound up to a polynomial factor.
+
+Thus every execution of round $p$ costs at most
+\[
+             c v^a(L+v)\log^b(2+L+v)
+\]
+for fixed nonnegative integers $a,b$, a constant $c$ and $v=p+K+2$. This worst-case bound at a given depth and block remains valid after conditioning on the complete history of the surviving prefixes.
+
+\topic{Summing over two indices}
+For $L,v\ge1$ we have
+\[
+ \begin{aligned}
+ L+v&\le L(1+v),\\
+ \log(2+L+v)&\le \log(2+L)+\log(1+v).
+ \end{aligned}
+\]
+Increasing a fixed polynomial exponent therefore bounds each round by
+\[
+           c'L\log^b(2+L)(1+p+K)^{a'} .
+\]
+Conditional on $j,t$ the sum over depths, after removing the prefactor, is at most
+\[
+ \begin{aligned}
+ &\sum_{p\ge1}(1+p+K)^{a'}\min(1,C_D2^{1-p})\\
+ &\quad\le C_D(1+K)^{a'}
+                   \sum_{p\ge1}(1+p)^{a'}2^{1-p}.
+ \end{aligned}
+\]
+The final series converges by the ratio test. Equation~\eqref{Ktail} bounds the expectation of the remaining factor $(1+K)^{a'}$. Nonnegative summands justify the exchanges of sums and expectations before integrability is known.
+
+This gives expected $\soft(L)$ time per trial for decisions. The same argument with the label tail and $O(L+p)$-bit operands gives $\soft(L)$ for the initial choice. Block generation costs bounded expected time in addition.
+
+\topic{Completing the successful address}
+Under label $j$ all residue strings together require
+\[
+               \sum_i\log_2 n_{ji}=\log_2 V_j
+\]
+bits when fully specified. By \eqref{address} this is at most $H+\log_2 C_1$ for every possible successful label. This pointwise bound does not assume that successful labels retain their initial probabilities.
+
+Assemble each residue by storing its prefix and appending the missing suffix as a binary string. This need not shift a growing integer once per bit. The block base is another shift, by $\log_2 n_{ji}$, and the two disjoint parts of the coordinate can be concatenated.
+
+Finally compute $y+BU_j k$ and restore the forced zeros. There are fixedly many products by fixed integers and additions on numbers of $O(L+\log(K+2))$ bits. All returned coordinates are at most $N$. This costs $\soft(L+K+1)$ even if a full address is charged on every trial for the purpose of estimating time only.
+
+\topic{A renewal calculation}
+Let $T_i$ denote a nonnegative cost of the $i$th trial in an infinite independent sequence of potential trials. Write $\tau$ for the first success. The event $\tau\ge i$ depends on the first $i-1$ trials and is independent of $T_i$. Thus
+\[
+ \begin{aligned}
+   \E\sum_{i=1}^\tau T_i
+    &=\sum_{i\ge1}\E[{\bf1}_{\{\tau\ge i\}}T_i]\\
+    &=\sum_{i\ge1}(1-\alpha)^{i-1}\E T_1\\
+    &=\E T_1/\alpha .
+ \end{aligned}
+\]
+No independence between a trial's own cost and its success is used. For instance, a slow test could accept more often than a fast one.
+
+Apply this formula to the total time including completion on success. Since $1/\alpha$ is bounded, the result is $\soft(L)$. Add the deterministic work in Propositions~\ref{prepare} and \ref{widths}. This proves Theorem A for nonempty positive-dimensional faces.
+
+\topic{The additive bit bound}
+Apply the renewal formula again, now only to the bits read in selecting the label, drawing the block and deciding the trial. Their expected number is bounded by a constant per trial, hence also by a constant over all retries.
+
+Only the successful trial calls for reading any bits left after the decision. Adding its pointwise bound gives
+\[
+                        \E\mathcal B\le H+O_{A,w}(1).
+\]
+This upper estimate counts the already inspected prefix once in decision bits and possibly again in the bound for the whole successful address. The expected overcount is bounded by the decision cost. Charging complete addresses on failures instead could give a leading term $H/\alpha$, which in general cannot be absorbed in $H+O(1)$.
+
+\topic{The entropy lower bound}
+For fixed input unfold the deterministic computation between successive bit reads into a binary decision tree. Leaves are finite stopping strings. They form a prefix-free set and each leaf $s$ is reached with probability $2^{-|s|}$. Almost sure termination gives a total leaf probability of one. The entropy of the leaf equals
+\[
+                   \sum_s 2^{-|s|}|s|=\E\mathcal B.
+\]
+The output is a deterministic function of the leaf. Explicitly, let $p_x$ be the sum of the leaf probabilities returning $x$. Every such leaf satisfies $2^{-|s|}\le p_x$, hence $|s|\ge-\log_2 p_x$. Multiplying by each leaf probability and summing proves $\E\mathcal B\ge H$.
+
+\topic{Empty and degenerate inputs}
+If preparation returns an empty list there is no random experiment and no entropy assertion. A zero total or a zero-dimensional real face is resolved deterministically. In either nonempty case $H=0$ and the algorithm spends no random bits.
+
+An integer singleton can also lie in a positive-dimensional real polytope. For the three columns of the hole example in Chapter~\ref{modes}, with new data $(1,2)$, the only integer table chooses the middle column. The rational point $(1/3,0,2/3)$ is a different real representation. Here $Z=1$ and \eqref{boxmass} bounds every address volume by a constant. No recognition of this special case is required to obtain bounded expected random cost.
+
+This completes both Theorems A and B. The following construction uses the explicit mass comparison to control acceptance more finely.
+
+\topic{Bit ledger for the numerical trial}
+Order the labels so the sector spanned by $(1,-1),(1,0)$ comes first. Its interval is $[0,8/33)$. The first two label digits $00$ leave the range $[0,1/4)$, which crosses the boundary $8/33$. A third zero gives $[0,1/8)$ and determines the label. The two geometric indices are both zero when the next two requested index digits are zeros.
+
+For the acceptance transcript of \see{reject} the bit counts are then as follows.
+\[
+ \begin{array}{lr}
+ \text{Label selection}&3\\
+ \text{Two block indices}&2\\
+ \text{Threshold prefix}&9\\
+ \text{Diagonal prefix}&9\\
+ \text{Horizontal prefix}&6\\
+ \text{Suffix at acceptance}&1\\ \hline
+ \text{Total in this trial}&30
+ \end{array}
+\]
+The full sixteen address digits appear exactly once in this ledger. They are divided between decision and completion. On the rejection transcript with the same label and block digits the ledger instead gives $3+2+2+2+2=11$ bits. That trial contributes no suffix to any future successful address.
+
+If the final diagonal digit on acceptance is zero, the upper left counts become
+\[
+                   (258,253,0).
+\]
+If it is one, the counts are $(259,252,0)$. In both cases their sum is $511$. For the first outcome the reconstructed tables are
+\[
+ \begin{pmatrix}258&252\\252&258\end{pmatrix},\quad
+ \begin{pmatrix}253&257\\257&253\end{pmatrix},\quad
+ \begin{pmatrix}0&2\\2&0\end{pmatrix}.
+\]
+The aggregate entries are all $511$. The last layer lies on its support boundary even though the accepted cone coordinates are both strictly positive. A face of the feasible polytope and a face of a cone based at the mode convey different information.
+
+The thirty bits are the cost of one specified accepting transcript. They do not estimate the average cost over retries. For these widths the finite sum at the end of \see{scales} gives $Z\approx21.2184$. With $W=1{,}081{,}344$, the mean number of trials per output is $W/Z\approx50{,}963$.
+
+\topic{A second view of the entropy scale}
+The same envelopes give a useful check on the order of $H$. Define two laws on labeled tuples,
+\[
+       P(j,k)=\frac{R_j(k)}{m(U_jk)Z},\qquad
+       Q(j,k)=\frac{2^{-K}}{W}.
+\]
+The first chooses an output then splits its mass evenly over its labels. The second is the original proposal. On each point of positive $P$,
+\[
+               \frac{P(j,k)}{Q(j,k)}
+                    =\frac WZ f_j(k)\le C .
+\]
+The output is a function of the label and tuple, so its entropy is no larger than that of $P$. For completeness, the cross-entropy bound follows by applying $\log x\le x-1$ to $Q/P$ on the support of $P$. Summing with weights $P$ yields
+\[
+     \sum_{P>0}P\log(Q/P)
+             \le\sum_{P>0} Q-1\le0 .
+\]
+The support is finite here because the target fiber and the label set are finite. Dividing by $\log2$ gives
+\[
+ \begin{aligned}
+           H&\le H(P)\le\E_P[-\log_2 Q(j,k)]\\
+            &=\log_2 W+\E_P K\\
+            &\le\log_2 Z+\log_2 C+Cd .
+ \end{aligned}
+\]
+The last line uses $\E_P K\le C\E_Q K=Cd$. Together with $H\ge\log_2 Z$ this proves that min-entropy and Shannon entropy differ by a model constant throughout the family.
+
+This auxiliary bound is independent of the prefix accounting. It would still hold for an implementation that completed every rejected address and therefore consumed too many bits. The stopping proof is what makes the entropy scale attainable while generating the output.
+
+\topic{Reading the strip asymptotics}
+For the balanced layers $(h,h,1)$, the direct sum in \see{scales} gave $Z$ comparable to $\sqrt h$. We can now deduce
+\[
+                       H=\tfrac12\log_2 h+O(1).
+\]
+The support itself contains $2h+1$ points on its central diagonal and $2h$ on each of its two neighbors, for a total of $6h+1$. Its uniform address length would be $\log_2 h+O(1)$, about twice the leading entropy cost.
+
+There is another distinction from support length. In the small transverse direction the two off-center values have positive probability. Treating the support as a single diagonal would lose that mass even as $h$ increases. For $|k|\le\sqrt h/4$ and sufficiently large $h$ both $F_h(k)$ and $F_h(k+1)$ are bounded below by a positive constant using the earlier loss estimate. Hence the side sum is itself of order $\sqrt h$. The probability that the third layer differs from its center stays bounded away from zero. The bounded entropy overhead thus coexists with a transverse choice that cannot simply be discarded.

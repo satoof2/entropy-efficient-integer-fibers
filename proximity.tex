@@ -1,0 +1,261 @@
+\ch{Faces and proximity}{Faces, circuits and proximity}{prox}
+Our first task is deterministic. Given the margins, we want a bounded region containing every maximizer of the integer mass. Its location may involve algebraic numbers, but its radius must be independent of the margins. The smooth center from \see{main} gives such a location. The proof uses the signs of feasible displacements twice, first to keep a step inside the fiber and then to compare two different objectives.
+
+\topic{Real feasibility before integrality}
+Write $P_b=\{x\in\R^m:x\ge0,\ Ax=b\}$. The total row gives
+\[
+            0\le x_i\le N\quad(x\in P_b).
+\]
+A negative total is impossible. A zero total forces $x=0$, so testing all equations settles both real and integer feasibility. Assume $N>0$ in the remaining argument.
+
+Form the fixed polytope
+\[
+             P=\operatorname{conv}\{A_1,\ldots,A_m\}.
+\]
+For $x\in P_b$ the numbers $x_i/N$ are convex coefficients representing $b/N$. Conversely multiplying any such coefficients by $N$ gives a real feasible point. Thus
+\[
+                   P_b\ne\varnothing
+                  \iff b/N\in P.
+\]
+The converse only supplies real coefficients. For instance, the segment with endpoints $(1,0)$ and $(1,2)$ contains $(1,1)$, yet with total one the only possible integer tables put the entire unit in a single column.
+
+\lead{Redundant rows}
+The affine hull matters if the given statistics satisfy linear identities. Checking the facets in coordinates on that hull without first checking the identities could accept inconsistent data. Compute fixed rational equations for the affine hull and fixed rational inequalities for its relative facets. Clear denominators once. The test for a row $u^\top p\le v$ is
+\[
+                        u^\top b\le Nv.
+\]
+There are constantly many comparisons of integers of $O(L)$ bits. The equality tests recording the minimal face cost the same.
+
+\topic{The coordinate set of the face}
+Let $F$ be the intersection of $P$ with all its facet hyperplanes tight at $p=b/N$. Define
+\[
+                 I_F=\{i:A_i\in F\}.
+\]
+This definition keeps repeated columns, even when several different types have identical statistics.
+
+\begin{lemma}\label{facelemma}
+The set $I_F$ equals the union $I$ of supports of real feasible points. There is one real feasible point positive simultaneously on all of $I$.
+\end{lemma}
+\begin{proof}
+Take a facet inequality $u^\top p\le v$ tight at $p$. Its slack in a feasible representation is
+\[
+   0=v-u^\top p
+    =\sum_i (x_i/N)(v-u^\top A_i).
+\]
+Every term is nonnegative. A positive coefficient therefore requires zero slack. Applying this to every active facet gives $I\subseteq I_F$.
+
+For the reverse inclusion fix $i\in I_F$. If $A_i=p$, the representation using that column alone suffices. Otherwise move from $A_i$ through $p$ a little farther, to
+\[
+                    p'=p+\delta(p-A_i).
+\]
+Each tight equality remains tight because both endpoints satisfy it. All other facet slacks at $p$ are strictly positive. Finiteness allows a single $\delta>0$ small enough to keep them nonnegative. Hence $p'\in F$ and
+\[
+           p=\frac{\delta}{1+\delta}A_i+
+                    \frac1{1+\delta}p'.
+\]
+Expanding $p'$ as a convex combination gives a feasible representation using column $i$ positively. Average one such representation for each $i\in I_F$ and multiply by $N$. Every desired coordinate receives at least one positive contribution.
+\end{proof}
+
+We now drop the forced zeros. This preserves each mass because $w_i^0/0!=1$. Extension by zeros is a bijection on integer supports, so it also preserves entropy. All statements on the face can be read in the original coordinates by this extension.
+
+\topic{Existence and positivity of the fit}
+We use the convention
+\[
+         \phi_i(t)=
+          \begin{cases}
+           t\log(t/w_i)-t,&t>0,\\
+           0,&t=0.
+          \end{cases}
+\]
+The function is continuous at zero. On $(0,\infty)$ its first two derivatives are $\log(t/w_i)$ and $1/t$. Strict convexity extends to a segment starting at zero since for $b_0>0$ and $0<\lambda<1$,
+\[
+ \phi_i(\lambda b_0)-\lambda\phi_i(b_0)
+               =\lambda b_0\log\lambda<0.
+\]
+The sum $\Phi$ therefore has a unique minimizer $a$ on the nonempty compact real feasible set.
+
+\begin{lemma}\label{positive}
+For every $i\in I$, $a_i>0$. For each $c\in\ker A_I$,
+\[
+                  \sum_i c_i\log(a_i/w_i)=0 .
+\]
+\end{lemma}
+\begin{proof}
+Choose the point $u$ from Lemma~\ref{facelemma} and let $S$ be the set of zero coordinates of $a$ on $I$. On the segment $a+t(u-a)$, each coordinate in $S$ contributes
+\[
+         tu_i\log t+tu_i(\log(u_i/w_i)-1).
+\]
+Each remaining coordinate contributes a change of order $O(t)$ by differentiability near its positive starting value. Consequently
+\[
+ \Phi(a+t(u-a))-\Phi(a)
+       =t\log t\sum_{i\in S}u_i+O(t).
+\]
+If $S$ is nonempty, division by $t$ gives a quantity tending to minus infinity. This contradicts minimality. The estimate only needs to hold for this particular input. No uniform lower bound on $a_i$ was used.
+
+For fixed $c$ and sufficiently small $|t|$ the point $a+tc$ is feasible for either sign of $t$. Differentiating at zero gives the equation.
+\end{proof}
+
+\lead{Why the face is needed}
+A zero forced by an equation can never be perturbed into a positive value. At such a coordinate the expression $\log(a_i/w_i)$ has no finite meaning. Restriction to $I$ removes precisely these obstructions to differentiating in every kernel direction.
+
+\topic{Circuits with prescribed signs}
+Write $v=y-a$ for an integer mode $y$. If $v\ne0$, define the cone
+\[
+ \mathcal K(v)=\{c\in\ker A_I:
+      c_i v_i\ge0,\quad c_i=0\ \text{if }v_i=0\}.
+\]
+We call its elements conformal to $v$. For any sum of such vectors with nonnegative coefficients the absolute values add coordinate by coordinate. In particular no line passes through the origin inside $\mathcal K(v)$.
+
+\begin{lemma}\label{circuits}
+There are linearly independent primitive integer circuits $c_1,\ldots,c_s$ conformal to $v$ and positive real numbers $\lambda_\ell$ with
+\[
+        v=\sum_{\ell=1}^s\lambda_\ell c_\ell,
+              \qquad s\le r .
+\]
+\end{lemma}
+\begin{proof}
+On the cone, the linear functional
+\[
+              c\longmapsto\sum_i\operatorname{sgn}(v_i)c_i
+\]
+equals $\|c\|_1$. Its level set at one is a bounded polytope. Express $v/\|v\|_1$ as a convex combination of vertices of this slice. Rays through the vertices are extreme because a decomposition into nonparallel vectors of the cone would normalize to a nontrivial convex decomposition of the vertex.
+
+Take such a ray through $c$ with support $S$. If the kernel on $S$ had dimension at least two, choose a vector $h$ supported there and independent of $c$. For sufficiently small positive $\delta$ the two vectors
+\[
+                         c\pm\delta h
+\]
+retain the signs of $c$. Their average is $c$, contrary to extremality. Thus the kernel on $S$ has dimension one. A vector with strictly smaller support would lie in this kernel without being proportional to $c$, which proves minimality.
+
+The kernel on $S$ is defined over the rationals. Clear the denominators of a rational basis vector, divide by the common divisor and choose its sign to point into the cone. Absorb the change of length into the coefficient.
+
+Finally suppose the resulting rays are dependent. Choose a relation $\sum_\ell \beta_\ell c_\ell=0$ with some $\beta_\ell>0$ and set
+\[
+            t=\min_{\beta_\ell>0}\lambda_\ell/\beta_\ell.
+\]
+The coefficients $\lambda_\ell-t\beta_\ell$ are nonnegative, represent the same vector and include at least one zero. Deleting zeros and repeating ends with independent rays. Their number cannot exceed the dimension of the kernel.
+\end{proof}
+
+The coefficients are real. Requiring integer coefficients would fail already for a nonintegral center. What is integral is each step that we might subtract from $y$. This distinction is what allows the next comparison.
+
+\topic{A feasible backward step}
+Fix one circuit $c=c_\ell$ in Lemma~\ref{circuits}. Suppose $\lambda_\ell\ge1$. At every nonzero coordinate of $c$,
+\[
+         |y_i-a_i|
+            =\sum_j\lambda_j |c_{ji}|
+            \ge |c_i|.
+\]
+Consequently
+\[
+ \begin{aligned}
+ c_i=k>0&\quad\Longrightarrow\quad y_i-k\ge a_i,\\
+ c_i=-k<0&\quad\Longrightarrow\quad y_i+k\le a_i.
+ \end{aligned}
+\]
+The changed coordinate stays between the old coordinate and the center. In particular $y-c\ge0$. Since $c$ is integral and $A_Ic=0$, this is another point of the integer fiber.
+
+At this stage it would be insufficient to show that $\Phi(y-c)<\Phi(y)$. The integer mode minimizes
+\[
+          \sum_i\{\log(y_i!)-y_i\log w_i\},
+\]
+which differs from $\Phi$ even on integers. We need an inequality for the exact factorial changes.
+
+\topic{The two finite differences}
+Put $q_i(t)=w_i^t/t!$. At a positive circuit coordinate $c_i=k$ the change in log mass is
+\[
+ \begin{aligned}
+ \log\frac{q_i(y_i-k)}{q_i(y_i)}
+   &=\sum_{j=0}^{k-1}\log\frac{y_i-j}{w_i}\\
+   &>k\log\frac{a_i}{w_i}.
+ \end{aligned}
+\]
+The smallest numerator used here is $y_i-k+1$. It is at least $a_i+1$. This last unit supplies strictness even if the backward step lands precisely at the fitted coordinate.
+
+At a negative circuit coordinate $c_i=-k$ the change is
+\[
+ \begin{aligned}
+ \log\frac{q_i(y_i+k)}{q_i(y_i)}
+    &=-\sum_{j=1}^k\log\frac{y_i+j}{w_i}\\
+    &\ge -k\log\frac{a_i}{w_i}.
+ \end{aligned}
+\]
+The largest numerator inside the logarithms is $y_i+k\le a_i$. Equality can occur here, for example when $k=1$ and the endpoint equals $a_i$. The minus sign reverses the bound.
+
+The total row forces $\sum c_i=0$, so a nonzero circuit has at least one positive coordinate. Summation and Lemma~\ref{positive} now give
+\[
+     \log\frac{q(y-c)}{q(y)}
+       >\sum_i c_i\log(a_i/w_i)=0.
+\]
+This contradicts maximality, including the case of a tied maximum.
+
+\topic{Proof of Theorem C}
+Every coefficient in the conformal decomposition is strictly less than one. When $v\ne0$,
+\[
+ \begin{aligned}
+       \|y-a\|_\infty
+          &\le\sum_{\ell=1}^s\lambda_\ell\|c_\ell\|_\infty\\
+          &<sC_I\le rC_I.
+ \end{aligned}
+\]
+If $v=0$ and $r>0$ the bound is immediate. For $r=0$ the affine equations determine at most one point on the face. That point is both the center and the only possible integer mode when integral. This proves Theorem C.
+
+\lead{A coordinate refinement}
+Only circuits that move the coordinate under consideration contribute to its deviation. Let $D_i$ be the maximum of $\sum_{c\in S}|c_i|$ over independent conformal families, allowing all orthants. If $D_i>0$, then
+\[
+                   |y_i-a_i|<D_i\le rC_I .
+\]
+If $D_i=0$ the coordinate is fixed. In a product of independent rank-one problems a circuit cannot meet two blocks, since its restriction to either would give a smaller support. The refinement then uses just one primitive direction per variable coordinate.
+
+\topic{How large can the factor be?}
+Consider $r+1$ cells with only a total row, total $M$ and weights $(M,1,\ldots,1)$. All circuits are differences of unit vectors. The center is
+\[
+ a=\left(\frac{M^2}{M+r},
+          \frac{M}{M+r},\ldots,\frac{M}{M+r}\right),
+\]
+as is seen by making $a_i/w_i$ constant. Put $y=(M,0,\ldots,0)$. For any competitor with $k$ units outside the first cell,
+\[
+     \frac{q(x)}{q(y)}
+       =\frac{M(M-1)\cdots(M-k+1)}{M^k}
+                 \prod_{i=2}^{r+1}\frac1{x_i!}\le1 .
+\]
+This proves directly that $y$ is a mode. In fact every transfer of one unit ties it. Yet the first coordinate differs from the fit by
+\[
+                    M-\frac{M^2}{M+r}
+                      =\frac{rM}{M+r}\longrightarrow r .
+\]
+Thus no smaller coefficient works uniformly over weights for this matrix. The weights vary with $M$ in this sharpness example. It says nothing about optimal constants when a particular weight vector is held fixed.
+
+\topic{What accuracy is enough?}
+Suppose a box of side at most one contains $a$. Expanding every coordinate interval by $rC_I$ captures every integer mode. Each expanded interval contains at most $2rC_I+2$ integers. Even if $a$ lies extremely close to a lattice hyperplane, we can keep both adjacent possibilities.
+
+This observation changes the computational problem. We can tolerate a bounded list of boxes provided at least one contains the true center. We need no test of which rounded integer is nearest to $a$. The next chapter constructs such a list and resolves the potentially large distances between its members.
+
+\topic{A numerical face and two circuits}
+For a concrete calculation carried through the next chapters, take the three balanced layers of \see{intro} with
+\[
+                 (a_1,a_2,a_3)=(255,255,1).
+\]
+Here $a_i$ denotes the layer parameter, so the fitted cell vector $a$ has four copies of each listed value. The layer totals are $1020,1020,4$. The aggregate upper left cell is fixed at $511$ and all activities are one. The fitted table has all four entries equal within each layer.
+
+To verify the fit, note that a within-layer displacement has signs $(+,-,-,+)$ times its upper left change. Its dot product with the four equal log counts in that layer is zero. The stationarity conditions are therefore satisfied, and strict convexity proves uniqueness. Every cell is positive, so the coordinate set contains all twelve cells.
+
+A kernel vector is determined by three changes with sum zero. Its support includes exactly four cells for each nonzero change. A nonzero vector with only one nonzero change is impossible. A vector involving all three layers cannot be support minimal, since one may transfer between just two of them. Thus the primitive circuits are precisely the transfers of one unit between two layers, lifted to four signed cell changes in each affected layer. In particular
+\[
+                           r=2,\qquad C_I=1.
+\]
+Theorem C forces every mode to have every cell within strict distance two of its fitted count.
+
+Because all fitted counts here are integral, the possible deviations in each upper left cell are $-1,0,1$. The sum constraint leaves only the center and the six permutations of $(1,-1,0)$. These are the seven points that a search using the exact center and strict radius would retain before comparing masses.
+
+\lead{Seeing the strict step}
+Take the candidate with upper left changes $(1,-1,0)$. In the first layer the two incremented cells now contain $256$ and the two decremented cells contain $254$. The second layer has the opposite pattern. Undoing the transfer multiplies the mass in each layer by $(256/255)^2$. In total
+\[
+                     \frac{q(a)}{q(x)}
+                             =(256/255)^4>1.
+\]
+A transfer involving the third layer gains the factor $(2/1)^2$ there and $(256/255)^2$ in the other layer. Thus the center is the only mode. Even the small difference of relative masses for the wide layers is detected by exact integer products.
+
+For an example involving two circuits, consider the feasible upper left displacement $(3,-2,-1)$. Its conformal decomposition is
+\[
+                2(1,-1,0)+(1,0,-1).
+\]
+The two coefficients are both at least one. Subtracting either transfer keeps all counts nonnegative. Subtracting the second returns the small layer to its center while leaving the second layer untouched. This illustrates why the comparison can operate one circuit at a time even when several cells have very different sizes.

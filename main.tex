@@ -1,0 +1,75 @@
+\documentclass[12pt,oneside,openany]{book}
+\usepackage[paperwidth=5.2in,paperheight=7.6in,margin=.67in,top=.81in,bottom=.76in,headheight=16pt,headsep=13pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tikz,fancyhdr}
+\definecolor{navy}{HTML}{16334D}
+\definecolor{sea}{HTML}{006B68}
+\definecolor{rust}{HTML}{AC4225}
+\usepackage[colorlinks,allcolors=sea,hypertexnames=false,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Quasilinear-Time Exact Sampling on Integer Fibers},pdfauthor={Ayu Tukimiya}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{sea}\nouppercase{\leftmark}}\fancyhead[R]{\thepage}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter\quad #1}{}}
+\linespread{1.20}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-3ex plus -1ex minus -.2ex}{1.8ex plus .2ex}{\normalfont\large\bfseries\color{navy}\raggedright}}
+\makeatother
+\raggedbottom\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{0}\setcounter{secnumdepth}{1}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\soft}{\widetilde O}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ch}[3]{\chapter[#1]{#2}\label{#3}}
+\newcommand{\see}[1]{Chapter~\ref{#1}}
+\newcommand{\topic}[1]{\section{#1}}
+\newcommand{\lead}[1]{\par\medskip\noindent{\bfseries\color{sea}#1.}\enspace}
+\newcommand{\result}[2]{\par\medskip\noindent{\bfseries\color{navy}Theorem #1\quad #2.}\enspace}
+\newtheorem{lemma}{Lemma}[chapter]
+\newtheorem{prop}[lemma]{Proposition}
+\newtheorem{cor}[lemma]{Corollary}
+\newcommand{\panel}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}\centering\small #2\par\medskip\raggedright\refstepcounter{#1}\textbf{\color{sea}\csname #1name\endcsname~\csname the#1\endcsname.} #3\end{minipage}\par\medskip}
+\newcommand{\fig}{\panel{figure}}\newcommand{\tab}{\panel{table}}
+\makeatletter
+\newcommand{\partline}{}
+\newcommand{\division}[1]{\clearpage\refstepcounter{part}\addcontentsline{toc}{part}{Part \thepart. #1}
+\gdef\partline{{\color{sea}\large\bfseries Part \thepart\quad #1\par}\medskip\hrule\bigskip\global\let\partline\relax}}
+\renewcommand{\@makechapterhead}[1]{{\parindent0pt\raggedright\partline
+{\color{sea}\bfseries\@chapapp\ \thechapter\par}\medskip
+{\LARGE\bfseries\color{navy}#1\par}\vspace{14pt}}}
+\renewcommand*\l@part[2]{\par\vskip4pt{\noindent\color{sea}\bfseries #1\par}\nobreak}
+\renewcommand{\l@chapter}[2]{\@dottedtocline{0}{0em}{1.65em}{#1}{#2}}
+\makeatother
+\begin{document}
+\thispagestyle{plain}
+{\raggedright\Large\bfseries\color{navy}Quasilinear-Time Exact Sampling on Integer Fibers\par}
+\smallskip\noindent Ayu Tukimiya
+\par\medskip
+{\footnotesize\linespread{1.05}\selectfont\noindent
+For a fixed integer matrix with a total row and fixed positive rational weights, we sample exactly from factorially weighted fibers with arbitrary binary margins. Including emptiness testing and setup, expected bit time is quasi-linear in input length and expected fair-bit use is within a constant of output entropy. We locate all modes by circuit proximity, build directional envelopes on a common fan and reveal address bits as needed, drawing any remaining bits only on acceptance. The estimates allow cells on different scales, including zeros.\par}
+\medskip
+{\linespread{1}\fontsize{10pt}{10.3pt}\selectfont
+\noindent\textbf{Contents}\par\makeatletter\@starttoc{toc}\makeatother}
+\division{Results and applications}
+\input{results}
+\division{Proofs}
+\input{proximity}
+\input{modes}
+\input{fan}
+\input{scales}
+\input{rejection}
+\input{arithmetic}
+\input{cost}
+\input{refinement}
+\input{models}
+\appendix
+\small
+\input{appendix}
+\input{references}
+\end{document}

@@ -1,0 +1,448 @@
+\ch{Certified arithmetic}{Certified arithmetic in several directions}{arith}
+The preceding argument asked for an interval of width $2^{-p-4}$ at a corner. A literal evaluation of the weight ratio is exact, yet even a single displacement of order $\sqrt N$ can involve exponentially many factors in the binary input length. We give an evaluation method with polynomial dependence on the precision and on the block index sum and only quasi-linear dependence on the input length.
+
+Two features simplify the calculation. First, a direction that touches a small cell has a short address range in the current block. We can execute all such moves exactly. Second, the large linear terms of the remaining log factorials can be grouped by direction before any rounding. Mode inequalities make these grouped terms small.
+
+\topic{The precise interface}
+Let $g_i=BU_je_i$, let $k$ be any integer tuple in block $t$, so $n_{ji}t_i\le k_i<n_{ji}(t_i+1)$ for each $i$. This includes every corner of every prefix box. Choose the precision $p$ independently of the prefix depth and put
+\[
+ K=\sum_i t_i,\qquad v=p+K+2,\qquad p\ge1 .
+\]
+The constants throughout this chapter may depend on the fixed fan, matrix and weights. They are independent of $j,t,p,b$. Write $M_i=\min_{h:g_{hi}\ne0}(y_h+1)$ with $g_{hi}$ the entry in cell $h$ of direction $i$.
+
+\begin{prop}\label{cert}
+For any such tuple one can return dyadic endpoints enclosing
+\[
+                     2^K R_j(k)
+\]
+in $[0,1]$ with width at most $2^{-p-4}$, using at most
+\[
+                 \operatorname{poly}(v)\,\soft(L+v)
+\]
+bit operations. An infeasible corner returns $[0,0]$.
+\end{prop}
+
+The exponent of the polynomial is fixed. Its value has no bearing on the convergence of the expected cost sum. We will nevertheless distinguish polynomially many operations from operations on polynomially many bits, since only the former combined with a suitable length bound gives the claimed dependence on $L$.
+
+\topic{Why absolute precision is delicate}
+For a feasible point put $\Delta_h=\sum_i k_i g_{hi}$. One expression for its log ratio is
+\[
+        \sum_h\left(\Delta_h\log w_h
+               -\log\frac{(y_h+\Delta_h)!}{y_h!}\right).
+\]
+The sum may be near zero while the individual terms are enormous. For a transfer between equal large cells, two terms of order $|\Delta_h|\log y_h$ almost cancel. A relative approximation to either term can be useless in the result.
+
+There is another issue in the exponential. A bound on the absolute error of $R_j(k)$ before multiplication by $2^K$ would lose $K$ bits. We can afford these extra bits because $K$ has a geometric tail. What we cannot afford is to compute order $L$ terms of a series each requiring arithmetic on $L$ bits whenever $p$ is small.
+
+Our construction uses exact rational finite sums. The only errors in the main version will be explicit series tails and a final dyadic rounding. In particular, no assumption about the behavior of a hardware logarithm near one is necessary.
+
+\topic{The size of each step}
+By Proposition~\ref{widths}, throughout the block
+\begin{equation}\label{kbound}
+     0\le k_i<(t_i+1)n_{ji}
+                       \le D_0(K+1)\sqrt{M_i}.
+\end{equation}
+The same bound holds for a corner even if its far end leaves the support. Compute $y+\sum_i k_i g_i$ as signed integers first. Their lengths are $O(L+\log(v+1))$ since $M_i\le N+1$ and there are fixedly many directions. Any negative entry certifies a zero target. The equalities are automatic by the definition of the generators.
+
+Suppose henceforth that the corner is feasible. Every partial sum obtained by applying any subset of its directions is feasible. This follows cell by cell since the displacements in one cell never cancel. A decreasing cell cannot have lost more at an intermediate step than it has at the end.
+
+\topic{Short directions}
+Fix a large integer $B_*$ depending only on the model. A direction is short for this evaluation if
+\[
+                         M_i\le B_*v^2.
+\]
+Let $S$ be the set of short directions and $T_*$ its complement. The partition may change when a higher precision is requested. It is only a way to evaluate a given number. The random experiment and its widths are unchanged.
+
+Apply the short directions first and denote the result by
+\[
+        y'=y+\sum_{i\in S}k_i g_i,\qquad
+        P_s=q(y')/q(y).
+\]
+From \eqref{kbound} each short multiplier is at most $D_0\sqrt{B_*}v^2$. In particular if $C_0=dGD_0$ then
+\begin{equation}\label{short}
+                |y'_h-y_h|\le C_0\sqrt{B_*}v^2 .
+\end{equation}
+The point $y'$ is feasible and $0<P_s\le1$ by maximality of $y$.
+
+Compute $P_s$ exactly. At a cell with change $a>0$ its factor is $w_h^a/\prod_{\ell=1}^a(y_h+\ell)$. With change $-a$ it is $\prod_{\ell=0}^{a-1}(y_h-\ell)/w_h^a$. Each factor has $O(L+1)$ bits before multiplication of the individual linear terms, since the intermediate counts are feasible. Weight numerators and denominators have fixed size. The entire numerator and denominator therefore have lengths
+\[
+                       O_{B_*}(v^2(L+1)).
+\]
+This estimate even allows unreduced fractions. It bounds the lengths by the sum of lengths of multiplied factors.
+
+\topic{A cell touched by both groups}
+The short classification does not mean that every cell it affects is small. In the running strip the horizontal direction changes a small third layer and also the large first layer. The diagonal direction changes the first two large layers. When horizontal motion is treated first, the factorials in the first layer must start their remaining motion at the shifted counts.
+
+For example write $a_1=a_2=h$, $a_3=1$, take $h>B_*v^2$ and suppose the two multipliers in the sector $(1,-1),(1,0)$ are $k$ and $b$. Feasibility gives $0\le b\le1$. In the upper left cell of the first layer the factorial ratio splits as
+\[
+        \frac{h!}{(h+b+k)!}
+       =\frac{h!}{(h+b)!}\,
+                \frac{(h+b)!}{(h+b+k)!}.
+\]
+Using $h$ again in the second factor would give a spurious ratio. At $b=1$ the quotient of the correct second factor by the one based at $h$ is
+\[
+                         \frac{h+1}{h+k+1}.
+\]
+It tends to one on the square-root scale but can still change a comparison at high precision. We therefore keep the shift in both the linear and nonlinear terms.
+
+\topic{Uniform bounds after the shift}
+For a cell touched by at least one direction of $T_*$, write
+\[
+         Y_h=y'_h,\qquad
+         H_h=\sum_{i\in T_*}k_i g_{hi}.
+\]
+Then $y_h+1>B_*v^2$. By \eqref{short},
+\[
+       \frac{|y'_h-y_h|}{y_h+1}
+                    \le C_0/\sqrt{B_*}.
+\]
+Choose $B_*$ sufficiently large that the right side is at most $1/8$, and also $B_*\ge8$. Since $1/(y_h+1)\le1/8$, we obtain
+\[
+            \tfrac34(y_h+1)\le Y_h\le\tfrac98(y_h+1).
+\]
+In particular all denominators used below are positive.
+
+For each direction touching the cell, $M_i\le y_h+1$. Thus \eqref{kbound} implies
+\[
+                  |H_h|\le C_0(K+1)\sqrt{y_h+1}.
+\]
+Taking $B_*$ larger if necessary yields both
+\begin{equation}\label{cellbounds}
+ \frac{|H_h|}{Y_h}\le\frac14,\qquad
+ \frac{H_h^2}{Y_h}\le2C_0^2(K+1)^2 .
+\end{equation}
+For the first inequality use $(K+1)/\sqrt{y_h+1}\le1/\sqrt{B_*}$. The second requires no further enlargement. The square in its numerator is essential for summing a Taylor error over all factors of the cell.
+
+\topic{Separating the linear part}
+Let $L_*$ denote the log of the ratio from $y'$ to the final point. A cell with integer increment $H>0$, starting at $Y$, contributes
+\[
+            H\log(w/Y)
+               -\sum_{s=1}^H\log(1+s/Y).
+\]
+For a decrement of size $a=-H>0$ the contribution is
+\[
+            H\log(w/Y)
+               +\sum_{s=0}^{a-1}\log(1-s/Y).
+\]
+The distinct starting indices matter. Removing one unit uses $Y$ as its factorial factor and has zero nonlinear correction. Adding one uses $Y+1$ and has correction $-\log(1+1/Y)$.
+
+Write $B_h$ for the indicated nonlinear correction, zero for no change. All corrections are nonpositive. Regrouping the remaining terms by direction gives
+\begin{equation}\label{split}
+ L_*=\sum_{i\in T_*} k_i\log Q_i'
+                         +\sum_h B_h,
+\end{equation}
+where
+\[
+            Q_i'=\prod_{h:g_{hi}\ne0}
+                           (w_h/Y_h)^{g_{hi}} .
+\]
+These are positive rationals obtained by a fixed number of multiplications and divisions. The rational product is formed before evaluating any logarithm.
+
+\topic{Controlling an unshifted linear term}
+We first prove a bound with $Y_h$ replaced by the original $y_h$. Write $Q_i$ for that product. Since $M_i>B_*v^2$ on a long direction and $|g_{hi}|\le G$, we can and do take $B_*\ge4(G+1)$. Both $y+g_i$ and $y-g_i$ are feasible. In particular the mode gives two independent inequalities
+\[
+          \log\frac{q(y\pm g_i)}{q(y)}\le0 .
+\]
+Apply the preceding factorial decomposition with a single step of either sign. This yields
+\[
+       0\ge\log Q_i+B^+,\qquad
+       0\ge-\log Q_i+B^-.
+\]
+Each correction is a sum of at most $mG$ logarithms with arguments $1+x$ and $|x|\le G/(M_i-1)\le1/2$. From $|\log(1+x)|\le2|x|$,
+\[
+            |B^\pm|\le 4mG^2/M_i .
+\]
+The first mode inequality bounds $\log Q_i$ above and the second bounds it below. Therefore
+\begin{equation}\label{unshifted}
+                    |\log Q_i|\le4mG^2/M_i .
+\end{equation}
+Using only the forward ratio would leave open a large negative linear term. The availability of the reverse step follows from the classification of long directions, even if the reverse ray is listed under another label.
+
+\topic{Effect of the short moves}
+Although $y'$ is feasible, it need not be a mode. The two-sided argument cannot be repeated there. Instead subtract the unshifted logarithm to obtain
+\[
+         \log Q_i'-\log Q_i=
+             -\sum_h g_{hi}\log(Y_h/y_h),
+\]
+with summation over the support of $g_i$. For each such cell $y_h\ge M_i-1\ge M_i/2$. The relative shift from $y_h$ has magnitude at most $2C_0/\sqrt{B_*}\le1/2$ for sufficiently large $B_*$. Hence
+\[
+          |\log(Y_h/y_h)|
+             \le 4C_0\sqrt{B_*}v^2/M_i .
+\]
+Combining with \eqref{unshifted} gives
+\begin{equation}\label{shifted}
+   |\log Q_i'|\le C_2\sqrt{B_*}v^2/M_i,
+   \qquad C_2=4mG^2+4mGC_0 .
+\end{equation}
+The constant $C_2$ is independent of $B_*$. This separation avoids a circular choice of cutoff.
+
+Since $M_i>B_*v^2$, the last bound is at most $C_2/\sqrt{B_*}$. We take $\sqrt{B_*}\ge 2C_2$ so $|\log Q_i'|\le1/2$. Combining instead with \eqref{kbound} proves
+\begin{equation}\label{weighted}
+       k_i|\log Q_i'|
+           \le D_0 C_2(K+1)v\le D_0 C_2v^2 .
+\end{equation}
+For example all earlier choices are satisfied by taking $B_*$ to be the square of an integer at least
+\[
+           16(1+C_0+C_2+G).
+\]
+No test involving an unknown numerical error determines which directions to treat as short.
+
+\topic{An absolute bound for the remaining log}
+The bound \eqref{weighted} controls the entire linear part. For the nonlinear terms use \eqref{cellbounds} and $|\log(1+x)|\le2|x|$ again. Each changing cell contributes at most
+\[
+              2|H_h|^2/Y_h\le4C_0^2(K+1)^2
+\]
+in absolute value. Therefore, putting $C_3=dD_0C_2+4mC_0^2$, we have
+\begin{equation}\label{sizeL}
+                          |L_*|\le C_3v^2.
+\end{equation}
+The bound matters even though the final scaled ratio is at most one. We are about to approximate $L_*$ before it is recombined with $P_s$. The intermediate exponential can be controlled by a function of $v$ alone.
+
+There is also a useful sign observation. All the steps after the short moves increase cone coordinates from a feasible tuple. By Lemma~\ref{monotone}, $q$ cannot increase. Consequently $L_*\le0$. We will exploit this stronger statement in the error budget. It holds even though the individual linear terms in \eqref{split} can be positive.
+
+\topic{Allocating the error backwards}
+For a feasible corner the desired number is
+\[
+                    A_*=2^K P_s \exp(L_*).
+\]
+Both $P_s$ and $2^K$ are exact. Since $P_s\le1$, an interval for $\exp(L_*)$ of width $2^{-p-K-6}$ suffices before final rounding. Set
+\[
+                  b_*=p+K+10,\qquad \delta=2^{-b_*}.
+\]
+We will compute a rational $S_*$ with $|S_*-L_*|\le\delta$. Replace it by $S=\min(S_*,0)$. Projection onto the negative half-line cannot increase its distance from $L_*$. On that half-line the derivative of $\exp$ is at most one, so
+\[
+                   |\exp(S)-\exp(L_*)|\le\delta.
+\]
+A rational approximation to $\exp(S)$ of absolute error at most $\delta$ will then have total error at most $2\delta$. After multiplication the interval radius is at most $2^{K+1}\delta$. This leaves room for rounding both endpoints outwards.
+
+The extra $K$ bits in this schedule enable us to retain the short product directly. No arbitrary-precision logarithm of that possibly tiny rational is needed. In particular we avoid an external accuracy assumption on a log routine for general binary inputs.
+
+\topic{A rational series for the directional log}
+For a positive $Q=Q_i'$ put
+\[
+              z=\frac{Q-1}{Q+1}.
+\]
+Since $|\log Q|\le1/2$ and $z=\tanh((\log Q)/2)$, we have $|z|\le|\log Q|/2\le1/4$. The inequality follows by integrating the derivative of $\tanh$, bounded by one. It can also be seen by differentiating the inverse series.
+
+The identity
+\[
+ \log Q=2\int_0^z\frac{du}{1-u^2}
+       =2\sum_{\ell=0}^{T-1}
+                 \frac{z^{2\ell+1}}{2\ell+1}+\epsilon_T
+\]
+has remainder bounded by
+\[
+                |\epsilon_T|
+            \le\frac{2|z|^{2T+1}}{1-|z|^2}.
+\]
+This follows by integrating the geometric-series remainder along the real segment from zero to $z$. The same absolute bound works for either sign. When $Q=1$, $z=0$ and the log is exactly zero.
+
+For the weighted error keep one power of $z$ separate. Equation~\eqref{weighted} gives
+\[
+          k_i|\epsilon_T|
+                \le 2D_0C_2v^2\,16^{-T}.
+\]
+Bounding $|z|$ by $1/4$ in every factor before multiplying by $k_i$ would introduce an unnecessary large count into the error bound. The retained factor uses the cancellation already supplied by the two mode inequalities.
+
+\topic{Guard digits and exact denominators}
+Suppose $z=A/B$ with $B>0$. An explicit common denominator for the preceding series is
+\[
+                  B^{2T-1}\prod_{\ell=0}^{T-1}(2\ell+1).
+\]
+Every term divides this denominator after including its numerical factor. Form the integer numerator of the entire partial sum and multiply that numerator by $k_i$ exactly. The denominator has
+\[
+                O(T(\bits(B)+\log(T+1)))
+\]
+bits. Since $Q_i'$ involved a fixed number of original counts, $\bits(B)=O(L+\log(v+1))$. The numerator gains at most the lengths of the powers of $A$, the multiplier and the addition of $T$ terms, still within a polynomial in $v$ times $L+v$ when $T$ is polynomial in $v$.
+
+This calculation also identifies the extra precision that a rounded implementation would need. If the computed log has error at most $2^{-b}$ then its contribution after multiplication can be in error by $k_i2^{-b}$. For a budget $\delta/(2d)$ it suffices to use
+\[
+ b\ge b_*+\ceil{\log_2(2d)}
+                    +\ceil{\log_2(k_i+1)} .
+\]
+The last term can be of order $L$. In the rational implementation it is paid as integer length, with no increase in the number of terms.
+
+\topic{The nonlinear expansion}
+For $|x|\le1/4$ write
+\[
+          \log(1+x)=
+             \sum_{\ell=1}^T\frac{(-1)^{\ell+1}x^\ell}{\ell}
+                        +e_T(x).
+\]
+Absolute convergence gives
+\[
+                    |e_T(x)|\le 2|x|^{T+1}.
+\]
+On a cell with $a=|H_h|>0$ there are $a$ arguments of magnitude at most $a/Y_h$. Summing the errors before using the bound by $1/4$ gives
+\[
+ \begin{aligned}
+       \sum_s|e_T(\pm s/Y_h)|
+          &\le 2a(a/Y_h)^{T+1}\\
+          &=2(a^2/Y_h)(a/Y_h)^T\\
+          &\le4 C_0^2(K+1)^2\,4^{-T}.
+ \end{aligned}
+\]
+The two powers of $a$ in the numerator are exactly the combination controlled by the directional width bound. A termwise precision fixed independently of the number of factors would not justify the same conclusion.
+
+Let $S_\ell(n)=\sum_{s=1}^n s^\ell$ for $n\ge0$ and $\ell\ge1$. The truncated correction is
+\[
+  \begin{cases}
+   \displaystyle\sum_{\ell=1}^T
+       \frac{(-1)^\ell S_\ell(a)}{\ell Y_h^\ell},
+       &H_h=a>0,\\[6pt]
+   \displaystyle-\sum_{\ell=1}^T
+       \frac{S_\ell(a-1)}{\ell Y_h^\ell},
+       &H_h=-a<0 .
+  \end{cases}
+\]
+For the second expression the zero index contributes nothing for positive powers. The all-negative signs follow from $\log(1-x)=-\sum_{\ell\ge1}x^\ell/\ell$.
+
+\topic{Power sums at binary arguments}
+A direct loop to $a$ would defeat the series method. To evaluate all the needed sums, define $S_0(n)=n$. Telescope the binomial expansion of $(s+1)^{\ell+1}-s^{\ell+1}$ from $s=1$ through $n$. This gives
+\[
+       (n+1)^{\ell+1}-1
+           =\sum_{j=0}^\ell\binom{\ell+1}{j}S_j(n).
+\]
+The coefficient of $S_\ell$ is $\ell+1$. Thus in increasing order of $\ell$ we compute
+\[
+ S_\ell(n)=\frac{(n+1)^{\ell+1}-1
+         -\sum_{j<\ell}\binom{\ell+1}{j}S_j(n)}{\ell+1}.
+\]
+The division is exact because the identity holds for the integer sums. At $n=0$ all results are zero, including the base $S_0$.
+
+For $\ell=1$ the formula gives $n(n+1)/2$. For $\ell=2$ it gives
+\[
+           3S_2(n)=(n+1)^3-1-n-3S_1(n).
+\]
+For a decrement of size two, $n=1$, the first two corrections are therefore $-1/Y_h-1/(2Y_h^2)$. These are the first two terms of $\log(1-1/Y_h)$ as required by direct removal of two units.
+
+\topic{Lengths in the power-sum recurrence}
+For $n\ge1$ and $0\le\ell\le T$,
+\[
+              0\le S_\ell(n)\le n^{\ell+1}.
+\]
+All binomial coefficients on row $\ell+1$ are bounded by $2^{\ell+1}$. Powers of $n+1$, intermediate products and their partial sums therefore have
+\[
+               O((T+1)(1+\bits(n))+\log(T+1))
+\]
+bits. These direct bounds are stronger than repeatedly applying a generic length-doubling rule through the recurrence.
+
+Pascal addition forms all coefficients in $O(T^2)$ integer operations. Successive multiplication forms the powers of $n+1$ in $O(T)$ more. Computing the triangular sums then takes $O(T^2)$ operations. The counts depend on the expansion order, even if $n$ is much larger than the number of operations.
+
+For the cell correction use the denominator $T!\,Y_h^T$. Each $\ell Y_h^\ell$ divides it. The factorial here has argument $T$, unrelated to a count factorial. Its length is at most $O(T\log(T+1))$. Multiplying each power sum by the appropriate integer cofactor and adding the numerators costs polynomially many operations on numbers of length
+\[
+                    O(T(L+v+\log(T+1))).
+\]
+These bounds apply also to a signed numerator obtained by alternating addition.
+
+\topic{Choosing the truncation order}
+Let $C_4=2dD_0C_2+4mC_0^2$. The directional and cell remainder bounds together give total error at most
+\[
+                        C_4 v^2 4^{-T}.
+\]
+Choose the least positive integer $T$ with
+\[
+                      4^T\ge 2^{b_*}C_4v^2.
+\]
+All constants can be rounded up to integers. Bit lengths and an integer comparison suffice for the choice. In particular
+\[
+               T=O(p+K+\log(v+1)+1)=O(v).
+\]
+Sum the truncated directional terms and the cell corrections as exact rationals. There are only $d+m$ groups. The product of their denominators has length at most the sum of their lengths. This proves the claimed bound on $S_*$ and the error $|S_*-L_*|\le\delta$.
+
+\lead{Dependence on the center}
+No fitted coordinate entered this calculation. In particular it makes no difference if some algebraic coordinate of the real center was separated from zero only at very high precision during mode preparation. Every starting value used here is a count in an integer table.
+
+\topic{A certified exponential}
+For completeness we give a finite rational algorithm even for the last exponential. Let $S\le0$ be the projected rational approximation. If $S\le-b_*$, then $\exp(S)\le2^{-b_*}=\delta$. Set $E=0$ in this case and proceed directly to the rounding step. The Taylor order below relies on this cutoff.
+
+In the remaining case $|S|\le b_*$. Use the Taylor polynomial
+\[
+                    E=\sum_{j=0}^{n-1}S^j/j!,
+           \qquad n=8(b_*+1).
+\]
+On the segment from $S$ to zero all derivatives of $\exp$ are at most one. Taylor's theorem therefore gives
+\[
+              |\exp(S)-E|\le |S|^n/n!.
+\]
+Integrating $\log x$ from one to $n$ gives $\log(n!)\ge n\log n-n+1$. Hence
+\[
+               |S|^n/n!\le(e b_*/n)^n\le2^{-n}<\delta .
+\]
+This is an absolute error guarantee. The intermediate terms may be much larger than the final value but are kept as exact rationals.
+
+If $S=A/B$ with $B>0$, use $(n-1)!B^{n-1}$ as a common denominator. The numerator is a sum of the integers
+\[
+               A^jB^{n-1-j}\frac{(n-1)!}{j!}.
+\]
+Their lengths are bounded by
+\[
+      O(n(\bits(|A|+1)+\bits(B)+\log(n+1))).
+\]
+Since $n=O(v)$ the previous polynomial length bound is maintained. There is no loop of length proportional to the original counts.
+
+\topic{Rounding the answer}
+Compute $P=2^K P_s E$ as a rational. With the stated error budget,
+\[
+                |P-A_*|\le2^{K+1}\delta=2^{-p-9}.
+\]
+Form $P\pm2^{-p-9}$. Round the lower endpoint down and the upper endpoint up to the grid of spacing $2^{-p-7}$. Each rounding can be done by signed integer division after a binary shift. Intersect the result with $[0,1]$. The width before intersection is at most
+\[
+                  2^{-p-8}+2^{-p-6}<2^{-p-4}.
+\]
+The intersection retains the true value by \eqref{product}. If the approximation happens to be slightly negative, projecting both endpoints before accounting for the error could lose information. Here projection is done only on the certified enclosure.
+
+The endpoint routine can be called with a larger integer precision if a particular grid is desired. Since the grid denominator has only $O(p)$ bits, later comparisons with a dyadic uniform interval are inexpensive. Division by $m(z)$ can be done by cross multiplication when comparing endpoints.
+
+\topic{Accounting for every operation}
+Write $B_0=L+v$ and recall that $m,d,G$ and the constants chosen above are fixed. The following table gives conservative bounds. The last column counts bits per intermediate integer, including denominators.
+
+\tab{\begin{tabular}{@{}p{.40\linewidth}ll@{}}
+\toprule Stage & Operations & Length\\\midrule
+Support test & $O(1)$ & $O(B_0)$\\
+Short product & $O(v^2)$ & $O(v^2B_0)$\\
+Rational $Q_i'$ & $O(1)$ & $O(B_0)$\\
+Directional sum & $O(v^2)$ & $O(v B_0)$\\
+Power sums & $O(v^2)$ & $O(v B_0)$\\
+Cell sum & $O(v^2)$ & $O(v B_0)$\\
+Log combination & $O(1)$ & $O(v B_0)$\\
+Exponential & $O(v^2)$ & $O(v^2 B_0)$\\
+Final scaling & $O(1)$ & $O(v^2 B_0)$\\\bottomrule
+\end{tabular}}{An exact rational implementation. A count of operations includes integer products and divisions. Powers may be formed by successive multiplication.}
+
+Fast integer multiplication and division on $b$ bits cost $\soft(b)$ \cite{HV,BZ}. All operations in the table can be organized as integer additions, comparisons, shifts, multiplications and divisions. In particular fractions need not be reduced by a gcd after every sum because explicit common denominators have been supplied. The product of the operation bound and the largest soft length cost is at most
+\[
+                     \soft(v^4(L+v)).
+\]
+The notation allows the logarithmic factors from the lengths of the integer operands. Increasing a fixed polynomial in $v$ absorbs their $v$-dependence. This proves Proposition~\ref{cert}.
+
+\topic{Checks on limiting cases}
+If all directions are short, the remaining log is zero. The algorithm may return the scaled exact rational rounded directly. If all directions are long, $P_s=1$ and the shift estimates hold with zero change. When a long direction has multiplier zero its contribution can be omitted. A cell untouched by all remaining moves contributes no log and requires no division by its count, which might be zero.
+
+At a tied mode the inequalities \eqref{unshifted} use weak signs. A log equal to zero creates no exceptional equality test. At the other extreme the shortcut for very negative $S$ can give a lower endpoint zero. The threshold procedure still terminates almost surely because future requests reduce the allowed width.
+
+Finally, a method based on fast elementary functions \cite{Brent} could replace some rational sums if it provided the same directed errors and cost. The proof above needs only the finite sums and fast integer arithmetic. The distinction is useful for interpreting the programs in \see{checks}, whose direct products are suitable for small checks but do not implement the general bound.
+
+\topic{Checking the two accepted corners}
+In the transcript of \see{reject} the two directions have $M_i=256$ and $M_i=2$. For the explicit conservative $B_*$ both count as short. The routine at the far corner therefore forms exactly
+\[
+       P_s=\frac14
+       \left(\prod_{\ell=1}^4
+                    \frac{256-\ell}{255+\ell}\right)^2
+       \left(\prod_{\ell=1}^3
+                    \frac{256-\ell}{255+\ell}\right)^2 .
+\]
+It sets the remaining log to zero. Even though this call is at depth nine, the exact product has only fourteen small ratios and the small-layer factor. This is a case where the short branch can do all the work.
+
+For comparison let the two large parameters grow together to $h$ with $h+1>B_*v^2$, while the third stays at one. Keep the same corner $(k,1)$ in the same sector, allowing $k$ to vary up to the new diagonal width minus one. The short horizontal move alone contributes
+\[
+                         P_s=\tfrac14 (h/(h+1))^2 .
+\]
+In the first layer the two positive cells of the subsequent diagonal transfer now start at $h+1$ and the negative cells at $h-1$. In the second layer all four still start at $h$. With unit weights the directional rational becomes
+\[
+               Q'=\left(\frac{h-1}{h+1}\right)^2,\qquad
+               z=\frac{-2h}{h^2+1}.
+\]
+Indeed the second layer's linear factors cancel exactly, and subtracting the two squares in the numerator of $z$ gives $-4h$. Without the shift one would have obtained $Q=1$. Even in this symmetric example the shifted linear term is nonzero.
+
+The product $k|z|$ is bounded by $2k/h$, which is of order $h^{-1/2}$ or smaller on this block. The nonlinear corrections can remain of order one because they involve terms of order $k^2/h$. This gives a concrete instance where evaluating only the directional log would miss the principal cost of displacement.
