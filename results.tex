@@ -100,6 +100,8 @@ A tempting multivariate extension samples one coordinate at a time. For the thre
 where $Q_i$ is the layer mass. A cheap formula for a single ratio of $Q_i$ need not evaluate this sum. Our proposals move all coordinates jointly.
 
 \topic{Approximation and exactification}
+Sandhu \cite{Sandhu} gives polynomial-time algorithms for evaluating log probabilities and drawing approximate conditional samples for Poisson models with a fixed Presburger conditioning family. Here we ask what additional information suffices to sample exactly.
+
 Consider a finite support and suppose one can certify log probabilities of additional prefix events in time polynomial in the input and requested precision. Suppose also that zero-probability prefix events can be recognized in polynomial time. Then there is a direct route to exact sampling.
 
 Indeed, encode the count vector by a bounded binary string of length $O(L)$. If a child has zero mass, take the other branch deterministically. Otherwise subtract the log probability of the parent from that of its left child. Project the approximate difference onto the nonpositive half-line. Exponentiating on the negative half-line turns an absolute log error into at most the same probability error. Compare an independent uniform threshold with successively tighter intervals. At precision $p$ the chance of ambiguity is $O(2^{-p})$, so a polynomial precision cost has finite polynomial expectation.
