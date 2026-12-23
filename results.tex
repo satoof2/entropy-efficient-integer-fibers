@@ -191,7 +191,10 @@ The proof allows finite data specific to $A$. Constructing them once in a single
 
 The interior problem admits other strategies. On a fixed rational ray a rational fitted center can remove a substantial preparation cost \cite{previous}. We make no linear-time claim for that case here. The gain in this paper is that the same bound covers all right-hand sides.
 
+\clearpage
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
 \topic{Formal verification in Lean 4}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{0}}
 The Lean proofs of Theorems A and B use a single statement, \texttt{Exact.theoremAB}. For each fixed model and choice of positive rational weights, it gives one sampler and one set of bounds valid for every right-hand side. Thus the expected running time and the expected number of fair bits refer to the same execution.
 
 The proximity bound for every mode (Theorem C) appears as \texttt{Proximity.theoremC}. The separate result \texttt{Modes.allModes\_bitMachine} gives an algorithm that lists all modes without repetition. For Theorem D, \texttt{Refined.theoremD} allows the sampler and its bounds to depend on the tolerance $\varepsilon$, while retaining the exact output law.
